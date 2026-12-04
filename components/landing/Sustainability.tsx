@@ -1,49 +1,54 @@
+'use client';
+
 import { motion } from "framer-motion";
 import { FaLeaf, FaRecycle, FaGlobe } from "react-icons/fa";
-
-const sustainabilityPoints = [
-  {
-    icon: FaLeaf,
-    title: "Eco-Friendly Solution",
-    description: "Replace paper cards with digital alternatives, reducing paper waste and environmental impact.",
-    bgColor: "bg-blue-50 dark:bg-blue-900/20",
-    gradientFrom: "from-blue-400/20",
-    gradientTo: "to-blue-300/20",
-    darkGradientFrom: "dark:from-blue-500/10",
-    darkGradientTo: "dark:to-blue-400/10",
-    iconBg: "bg-blue-100 dark:bg-blue-900/30",
-    iconColor: "text-blue-600 dark:text-blue-400",
-    hoverText: "group-hover:text-blue-600 dark:group-hover:text-blue-400"
-  },
-  {
-    icon: FaRecycle,
-    title: "Sustainable Networking",
-    description: "Update your information instantly without reprinting, promoting sustainable business practices.",
-    bgColor: "bg-teal-50 dark:bg-teal-900/20",
-    gradientFrom: "from-teal-400/20",
-    gradientTo: "to-teal-300/20",
-    darkGradientFrom: "dark:from-teal-500/10",
-    darkGradientTo: "dark:to-teal-400/10",
-    iconBg: "bg-teal-100 dark:bg-teal-900/30",
-    iconColor: "text-teal-600 dark:text-teal-400",
-    hoverText: "group-hover:text-teal-600 dark:group-hover:text-teal-400"
-  },
-  {
-    icon: FaGlobe,
-    title: "Global Impact",
-    description: "Join our community in reducing carbon footprint through digital transformation.",
-    bgColor: "bg-green-50 dark:bg-green-900/20",
-    gradientFrom: "from-green-400/20",
-    gradientTo: "to-green-300/20",
-    darkGradientFrom: "dark:from-green-500/10",
-    darkGradientTo: "dark:to-green-400/10",
-    iconBg: "bg-green-100 dark:bg-green-900/30",
-    iconColor: "text-green-600 dark:text-green-400",
-    hoverText: "group-hover:text-green-600 dark:group-hover:text-green-400"
-  }
-];
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Sustainability() {
+  const { t } = useLanguage();
+
+  const sustainabilityPoints = [
+    {
+      icon: FaLeaf,
+      title: t('sus.p1Title'),
+      description: t('sus.p1Desc'),
+      bgColor: "bg-blue-50 dark:bg-blue-900/20",
+      gradientFrom: "from-blue-400/20",
+      gradientTo: "to-blue-300/20",
+      darkGradientFrom: "dark:from-blue-500/10",
+      darkGradientTo: "dark:to-blue-400/10",
+      iconBg: "bg-blue-100 dark:bg-blue-900/30",
+      iconColor: "text-blue-600 dark:text-blue-400",
+      hoverText: "group-hover:text-blue-600 dark:group-hover:text-blue-400"
+    },
+    {
+      icon: FaRecycle,
+      title: t('sus.p2Title'),
+      description: t('sus.p2Desc'),
+      bgColor: "bg-teal-50 dark:bg-teal-900/20",
+      gradientFrom: "from-teal-400/20",
+      gradientTo: "to-teal-300/20",
+      darkGradientFrom: "dark:from-teal-500/10",
+      darkGradientTo: "dark:to-teal-400/10",
+      iconBg: "bg-teal-100 dark:bg-teal-900/30",
+      iconColor: "text-teal-600 dark:text-teal-400",
+      hoverText: "group-hover:text-teal-600 dark:group-hover:text-teal-400"
+    },
+    {
+      icon: FaGlobe,
+      title: t('sus.p3Title'),
+      description: t('sus.p3Desc'),
+      bgColor: "bg-green-50 dark:bg-green-900/20",
+      gradientFrom: "from-green-400/20",
+      gradientTo: "to-green-300/20",
+      darkGradientFrom: "dark:from-green-500/10",
+      darkGradientTo: "dark:to-green-400/10",
+      iconBg: "bg-green-100 dark:bg-green-900/30",
+      iconColor: "text-green-600 dark:text-green-400",
+      hoverText: "group-hover:text-green-600 dark:group-hover:text-green-400"
+    }
+  ];
+
   return (
     <section className="py-24 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
       <div className="container mx-auto px-4">
@@ -55,10 +60,10 @@ export default function Sustainability() {
           className="text-center mb-16"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Save 2,450 kg of Paper Waste. One Team at a Time.
+            {t('sus.title')}
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Join us in creating a more sustainable future through digital transformation
+            {t('sus.subtitle')}
           </p>
         </motion.div>
 

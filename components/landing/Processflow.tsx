@@ -1,37 +1,42 @@
+'use client';
+
 import { CheckCircle2, Share2, Edit, CreditCard, Smartphone, QrCode, Wifi } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
 
 const ProcessFlow = () => {
+  const { t } = useLanguage();
+
   const steps = [
     {
       icon: <CheckCircle2 className="h-8 w-8" />,
-      title: "Sign Up",
-      description: "Create your account via Google or LinkedIn (coming soon) and build your digital profile in minutes.",
+      title: t('process.step1Title'),
+      description: t('process.step1Desc'),
       color: "bg-gradient-to-r from-violet-500 to-indigo-600",
       svgPath: "/sign-up.svg",
       delay: 0.1
     },
     {
       icon: <Share2 className="h-8 w-8" />,
-      title: "Share Anywhere",
-      description: "Get a personalized link to share your profile with anyone, anywhere - completely free forever.",
+      title: t('process.step2Title'),
+      description: t('process.step2Desc'),
       color: "bg-gradient-to-r from-amber-500 to-orange-600",
       svgPath: "/share.svg",
       delay: 0.3
     },
     {
       icon: <Edit className="h-8 w-8" />,
-      title: "Edit & Update",
-      description: "Free plan includes one week of edits. Upgrade for additional editing options to keep your profile current.",
+      title: t('process.step3Title'),
+      description: t('process.step3Desc'),
       color: "bg-gradient-to-r from-emerald-500 to-teal-600",
       svgPath: "/edit.svg",
       delay: 0.5
     },
     {
       icon: <CreditCard className="h-8 w-8" />,
-      title: "Go Physical",
-      description: "Upgrade to NFC cards to share your profile with a simple tap, adding a personal touch to connections.",
+      title: t('process.step4Title'),
+      description: t('process.step4Desc'),
       color: "bg-gradient-to-r from-rose-500 to-pink-600",
       svgPath: "/nfc-card.svg",
       delay: 0.7
@@ -94,9 +99,9 @@ const ProcessFlow = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="text-3xl font-bold mb-4">How SmartWave Works</h2>
+          <h2 className="text-3xl font-bold mb-4">{t('process.title')}</h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Create, share, and manage your professional digital identity in four simple steps
+            {t('process.subtitle')}
           </p>
         </motion.div>
         
@@ -340,9 +345,8 @@ const ProcessFlow = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              Get Started Now
-            </motion.button>
-          </Link>
+              {t('process.cta')}
+            </motion.button>          </Link>
         </motion.div>
       </div>
     </div>

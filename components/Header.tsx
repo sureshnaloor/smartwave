@@ -10,6 +10,9 @@ import AuthButton from './AuthButton';
 import Avatar from './Avatar';
 import Navigation from './Navigation';
 import NotificationBell from './NotificationBell';
+import LanguageToggle from './LanguageToggle';
+import Logo from './Logo';
+import { useLanguage } from '@/context/LanguageContext';
 import {
   Menu, X, DollarSign, ShoppingBag,
   BookOpen, IdCard, Globe, LayoutDashboard,
@@ -24,6 +27,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const { status, data: session } = useSession();
   const { itemCount } = useCart();
+  const { t } = useLanguage();
   const pathname = usePathname();
   const isAuthenticated = status === 'authenticated';
   const isCorporateEmployee = (session?.user as { role?: string })?.role === 'employee';
@@ -37,11 +41,11 @@ export default function Header() {
   }, []);
 
   const navLinks = [
-    { name: 'Pricing', href: '/pricing', icon: DollarSign, show: !isCorporateEmployee },
-    { name: 'Store', href: '/store', icon: ShoppingBag, show: isAuthenticated && !isCorporateEmployee },
-    { name: 'Passes', href: '/passes', icon: Ticket, show: isAuthenticated },
-    { name: 'Edit Profile', href: '/myprofile', icon: IdCard, show: isAuthenticated },
-    { name: 'Guide Me', href: '/guide-me', icon: BookOpen, show: isAuthenticated && !isCorporateEmployee },
+    { name: t('nav.pricing'), href: '/pricing', icon: DollarSign, show: !isCorporateEmployee },
+    { name: t('nav.store'), href: '/store', icon: ShoppingBag, show: isAuthenticated && !isCorporateEmployee },
+    { name: t('nav.passes'), href: '/passes', icon: Ticket, show: isAuthenticated },
+    { name: t('nav.editProfile'), href: '/myprofile', icon: IdCard, show: isAuthenticated },
+    { name: t('nav.guideMe'), href: '/guide-me', icon: BookOpen, show: isAuthenticated && !isCorporateEmployee },
   ];
 
   return (
@@ -58,14 +62,7 @@ export default function Header() {
         `}>
           {/* Logo Section */}
           <div className="flex items-center gap-8">
-            <Link href="/" className="group flex items-center gap-2 no-underline">
-              <div className="logo-icon transition-transform duration-300 group-hover:scale-110">
-                <span className="logo-icon-text">sw</span>
-              </div>
-              <span className="text-xl font-bold tracking-tight text-gray-900 dark:text-white group-hover:text-smart-teal transition-colors">
-                SmartWave
-              </span>
-            </Link>
+            <Logo size={32} />
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-2">
@@ -121,6 +118,7 @@ export default function Header() {
               <div className="hidden md:flex items-center gap-2 border-l border-gray-200 dark:border-white/10 pl-3 ml-1">
                 <NotificationBell />
                 <div className="w-px h-6 bg-gray-200 dark:bg-white/10 mx-1"></div>
+                <LanguageToggle />
                 <ThemeToggle />
                 <Avatar />
                 <AuthButton />
@@ -180,7 +178,10 @@ export default function Header() {
                         <AuthButton />
                       </div>
                     </div>
-                    <ThemeToggle />
+                    <div className="flex items-center gap-2">
+                      <LanguageToggle />
+                      <ThemeToggle />
+                    </div>
                   </div>
                 </div>
 

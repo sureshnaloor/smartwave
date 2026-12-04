@@ -15,10 +15,14 @@ import ROICalculator from '@/components/ROICalculator';
 import Processflow from '@/components/landing/Processflow';
 import Sustainability from '@/components/landing/Sustainability';
 import Testimonials from '@/components/landing/Testimonials';
+import WhoFor from '@/components/landing/WhoFor';
+import TrustSecurity from '@/components/landing/TrustSecurity';
 import Footer from '@/components/Footer';
 import AuroraBackground from '@/components/ui/AuroraBackground';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function HomePage() {
+  const { t } = useLanguage();
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -63,13 +67,12 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-gray-900 dark:text-white">
-              Seamless <span className="text-gradient">Wallet Integration</span>
+              {t('wallet.title1')} <span className="text-gradient">{t('wallet.title2')}</span>
               <br />
-              iOS & Google Pay
+              {t('wallet.title3')}
             </h2>
             <p className="text-xl text-gray-600 dark:text-smart-silver/80 max-w-3xl mx-auto">
-              Transform how professionals connect with SmartWave's native wallet integration. Add
-              digital business cards to Apple Wallet and Google Pay with a single tap.
+              {t('wallet.subtitle')}
             </p>
           </div>
 
@@ -88,10 +91,9 @@ export default function HomePage() {
                     <span className="text-smart-teal text-sm">1</span>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">One-Tap Addition</h3>
+                    <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">{t('wallet.step1Title')}</h3>
                     <p className="text-sw-text-secondary mb-4">
-                      Users can add your SmartWave card to their wallet with a single tap. No complex
-                      setup or additional apps required.
+                      {t('wallet.step1Desc')}
                     </p>
                     <div className="flex items-center space-x-4">
                       <button
@@ -102,9 +104,9 @@ export default function HomePage() {
                         }}
                         className="sw-btn-primary px-6 py-2 font-semibold"
                       >
-                        Add to Wallet
+                        {t('wallet.addToWallet')}
                       </button>
-                      <span className="text-sm text-gray-500 dark:text-smart-silver/60">📱 iOS & Android compatible</span>
+                      <span className="text-sm text-gray-500 dark:text-smart-silver/60">{t('wallet.compatible')}</span>
                     </div>
                   </div>
                 </div>
@@ -116,10 +118,9 @@ export default function HomePage() {
                     <span className="text-smart-amber text-sm">2</span>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">Automatic Updates</h3>
+                    <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">{t('wallet.step2Title')}</h3>
                     <p className="text-sw-text-secondary mb-4">
-                      When you update your information, all wallet cards update automatically via push
-                      notifications. Your contacts always have your latest details.
+                      {t('wallet.step2Desc')}
                     </p>
                     <button
                       onClick={() => {
@@ -129,7 +130,7 @@ export default function HomePage() {
                       }}
                       className="border border-smart-amber/30 hover:border-smart-amber text-smart-amber px-6 py-2 rounded-lg font-semibold transition-colors"
                     >
-                      Simulate Push Update
+                      {t('wallet.simulatePush')}
                     </button>
                   </div>
                 </div>
@@ -141,20 +142,19 @@ export default function HomePage() {
                     <span className="text-blue-500 text-sm">3</span>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">Multiple Card Management</h3>
+                    <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">{t('wallet.step3Title')}</h3>
                     <p className="text-sw-text-secondary mb-4">
-                      Manage multiple SmartWave cards for different contexts - business, personal,
-                      conference-specific, or role-based cards with instant switching.
+                      {t('wallet.step3Desc')}
                     </p>
                     <div className="flex space-x-2">
                       <span className="px-3 py-1 bg-smart-teal/20 text-smart-teal rounded-full text-sm">
-                        Business
+                        {t('wallet.tagBusiness')}
                       </span>
                       <span className="px-3 py-1 bg-smart-amber/20 text-smart-amber rounded-full text-sm">
-                        Personal
+                        {t('wallet.tagPersonal')}
                       </span>
                       <span className="px-3 py-1 bg-blue-500/20 text-blue-500 rounded-full text-sm">
-                        Conference
+                        {t('wallet.tagConference')}
                       </span>
                     </div>
                   </div>
@@ -174,13 +174,12 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <div className="text-center mb-16">
             <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-gray-900 dark:text-white">
-              Everything Your Paper Card
+              {t('features.title1')}
               <br />
-              <span className="text-gradient">Wishes It Could Do</span>
+              <span className="text-gradient">{t('features.title2')}</span>
             </h2>
             <p className="text-xl text-gray-600 dark:text-smart-silver/80 max-w-3xl mx-auto">
-              Discover how SmartWave's comprehensive NFC technology stack transforms professional
-              connections with seamless integration, advanced security, and unlimited customization.
+              {t('features.subtitle')}
             </p>
           </div>
 
@@ -190,15 +189,15 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-smart-teal/10 rounded-lg flex items-center justify-center mb-6 text-smart-teal">
                 <Smartphone className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-heading font-bold mb-4 text-white">iOS Wallet Integration</h3>
+              <h3 className="text-xl font-heading font-bold mb-4 text-white">{t('features.ios.title')}</h3>
               <p className="text-sw-text-secondary mb-4">
-                Add your digital card to Apple Wallet in one tap. Your contacts stay updated automatically via push notifications.
+                {t('features.ios.desc')}
               </p>
               <ul className="text-sm text-sw-text-muted space-y-2">
-                <li>• One-tap wallet addition</li>
-                <li>• Automatic push updates</li>
-                <li>• Multiple card management</li>
-                <li>• Lock screen notifications</li>
+                <li>• {t('features.ios.p1')}</li>
+                <li>• {t('features.ios.p2')}</li>
+                <li>• {t('features.ios.p3')}</li>
+                <li>• {t('features.ios.p4')}</li>
               </ul>
             </div>
 
@@ -206,15 +205,15 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-smart-teal/10 rounded-lg flex items-center justify-center mb-6 text-smart-teal">
                 <Palette className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-heading font-bold mb-4 text-white">15+ Premium Themes</h3>
+              <h3 className="text-xl font-heading font-bold mb-4 text-white">{t('features.themes.title')}</h3>
               <p className="text-sw-text-secondary mb-4">
-                Select from professional themes tailored to your brand identity, ranging from minimalist designs to luxury aesthetics.
+                {t('features.themes.desc')}
               </p>
               <ul className="text-sm text-sw-text-muted space-y-2">
-                <li>• Industry-specific designs</li>
-                <li>• Custom color palettes</li>
-                <li>• Typography options</li>
-                <li>• Brand consistency tools</li>
+                <li>• {t('features.themes.p1')}</li>
+                <li>• {t('features.themes.p2')}</li>
+                <li>• {t('features.themes.p3')}</li>
+                <li>• {t('features.themes.p4')}</li>
               </ul>
             </div>
 
@@ -222,15 +221,15 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-smart-teal/10 rounded-lg flex items-center justify-center mb-6 text-smart-teal">
                 <QrCode className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-heading font-bold mb-4 text-white">QR Code Integration</h3>
+              <h3 className="text-xl font-heading font-bold mb-4 text-white">{t('features.qr.title')}</h3>
               <p className="text-sw-text-secondary mb-4">
-                Share via dynamic QR codes that never expire. Update your details anytime without ever reprinting your cards.
+                {t('features.qr.desc')}
               </p>
               <ul className="text-sm text-sw-text-muted space-y-2">
-                <li>• Dynamic QR generation</li>
-                <li>• Real-time updates</li>
-                <li>• Scan analytics</li>
-                <li>• Custom QR designs</li>
+                <li>• {t('features.qr.p1')}</li>
+                <li>• {t('features.qr.p2')}</li>
+                <li>• {t('features.qr.p3')}</li>
+                <li>• {t('features.qr.p4')}</li>
               </ul>
             </div>
 
@@ -238,15 +237,15 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-smart-teal/10 rounded-lg flex items-center justify-center mb-6 text-smart-teal">
                 <ShieldCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-heading font-bold mb-4 text-white">Enterprise Security</h3>
+              <h3 className="text-xl font-heading font-bold mb-4 text-white">{t('features.security.title')}</h3>
               <p className="text-sw-text-secondary mb-4">
-                Bank-level security standards with SOC 2 Type II certification and end-to-end encryption for your data.
+                {t('features.security.desc')}
               </p>
               <ul className="text-sm text-sw-text-muted space-y-2">
-                <li>• SOC 2 Type II certified</li>
-                <li>• End-to-end encryption</li>
-                <li>• GDPR compliant</li>
-                <li>• Regular security audits</li>
+                <li>• {t('features.security.p1')}</li>
+                <li>• {t('features.security.p2')}</li>
+                <li>• {t('features.security.p3')}</li>
+                <li>• {t('features.security.p4')}</li>
               </ul>
             </div>
 
@@ -254,15 +253,15 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-smart-teal/10 rounded-lg flex items-center justify-center mb-6 text-smart-teal">
                 <BarChart className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-heading font-bold mb-4 text-white">Advanced Analytics</h3>
+              <h3 className="text-xl font-heading font-bold mb-4 text-white">{t('features.analytics.title')}</h3>
               <p className="text-sw-text-secondary mb-4">
-                Track engagement, connection rates, and ROI to see exactly how your networking translates into real business results.
+                {t('features.analytics.desc')}
               </p>
               <ul className="text-sm text-sw-text-muted space-y-2">
-                <li>• Real-time engagement tracking</li>
-                <li>• Connection conversion rates</li>
-                <li>• Geographic insights</li>
-                <li>• ROI calculations</li>
+                <li>• {t('features.analytics.p1')}</li>
+                <li>• {t('features.analytics.p2')}</li>
+                <li>• {t('features.analytics.p3')}</li>
+                <li>• {t('features.analytics.p4')}</li>
               </ul>
             </div>
 
@@ -270,15 +269,15 @@ export default function HomePage() {
               <div className="w-12 h-12 bg-smart-teal/10 rounded-lg flex items-center justify-center mb-6 text-smart-teal">
                 <Leaf className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-heading font-bold mb-4 text-white">Sustainability Impact</h3>
+              <h3 className="text-xl font-heading font-bold mb-4 text-white">{t('features.eco.title')}</h3>
               <p className="text-sw-text-secondary mb-4">
-                Eliminate paper waste and elevate your professional image. Join our movement to save 7 million trees every year.
+                {t('features.eco.desc')}
               </p>
               <ul className="text-sm text-sw-text-muted space-y-2">
-                <li>• Zero paper waste</li>
-                <li>• Carbon footprint reduction</li>
-                <li>• ESG compliance support</li>
-                <li>• Environmental reporting</li>
+                <li>• {t('features.eco.p1')}</li>
+                <li>• {t('features.eco.p2')}</li>
+                <li>• {t('features.eco.p3')}</li>
+                <li>• {t('features.eco.p4')}</li>
               </ul>
             </div>
           </div>
@@ -291,11 +290,10 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-4xl font-bold mb-6 text-gray-900 dark:text-white">
-                Your Card Lives in Their Wallet — <span className="text-gradient">Permanently</span>
+                {t('vcd.title1')} <span className="text-gradient">{t('vcd.title2')}</span>
               </h2>
               <p className="text-xl text-gray-600 dark:text-smart-silver/80 mb-8">
-                Experience the seamless NFC interaction. Simply tap your SmartWave card to any
-                smartphone to instantly share your professional information.
+                {t('vcd.subtitle')}
               </p>
 
               <div className="space-y-6">
@@ -304,10 +302,9 @@ export default function HomePage() {
                     <span className="text-smart-teal text-sm">1</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Tap to Connect</h4>
+                    <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">{t('vcd.step1Title')}</h4>
                     <p className="text-gray-600 dark:text-smart-silver/80">
-                      Simply tap your SmartWave card to the back of any smartphone. No app required
-                      on the recipient's device.
+                      {t('vcd.step1Desc')}
                     </p>
                   </div>
                 </div>
@@ -317,10 +314,9 @@ export default function HomePage() {
                     <span className="text-smart-teal text-sm">2</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Instant Transfer</h4>
+                    <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">{t('vcd.step2Title')}</h4>
                     <p className="text-gray-600 dark:text-smart-silver/80">
-                      Your contact information, portfolio, and social links are instantly shared in
-                      a beautiful, mobile-optimized format.
+                      {t('vcd.step2Desc')}
                     </p>
                   </div>
                 </div>
@@ -330,17 +326,16 @@ export default function HomePage() {
                     <span className="text-smart-teal text-sm">3</span>
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">Save & Connect</h4>
+                    <h4 className="font-semibold mb-2 text-gray-900 dark:text-white">{t('vcd.step3Title')}</h4>
                     <p className="text-gray-600 dark:text-smart-silver/80">
-                      Recipients can save your information directly to their contacts or add your
-                      card to their digital wallet.
+                      {t('vcd.step3Desc')}
                     </p>
                   </div>
                 </div>
               </div>
 
               <button className="sw-btn-primary px-8 py-4 font-semibold">
-                Try Interactive Demo
+                {t('vcd.tryDemo')}
               </button>
             </div>
 
@@ -352,6 +347,9 @@ export default function HomePage() {
 
       {/* Industry Use Cases */}
       <IndustryUseCases />
+
+      {/* Who it's for: Individuals & Teams */}
+      <WhoFor />
 
       {/* Market Growth / Enterprise Solutions */}
       <MarketGrowth />
@@ -365,6 +363,9 @@ export default function HomePage() {
 
       {/* Social Proof */}
       <SocialProof />
+
+      {/* Trust & Security */}
+      <TrustSecurity />
 
       {/* Sustainability */}
       <Sustainability />

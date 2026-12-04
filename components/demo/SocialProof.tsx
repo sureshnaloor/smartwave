@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import Image from 'next/image';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface Testimonial {
   name: string;
@@ -12,34 +13,25 @@ interface Testimonial {
   text: string;
 }
 
-const testimonials: Testimonial[] = [
-  {
-    name: 'Sarah Chen',
-    role: 'VP Marketing',
-    company: 'TechCorp',
-    image: '/images/user1.jpg',
-    text: '"SmartWave transformed how our team networks. The iOS Wallet integration is seamless, and the customization options are incredible. Our connection rate increased by 300%."',
-  },
-  {
-    name: 'Marcus Rodriguez',
-    role: 'Creative Director',
-    company: 'DesignStudio',
-    image: '/images/user2.jpg',
-    text: '"The design quality is outstanding. Clients are always impressed when I share my card with a simple tap. It\'s become a conversation starter that leads to better business relationships."',
-  },
-  {
-    name: 'Priya Patel',
-    role: 'CEO',
-    company: 'StartupHub',
-    image: '/images/user3.jpg',
-    text: '"As an eco-conscious company, SmartWave aligns with our values. The environmental impact of going digital, combined with the professional presentation, makes this a no-brainer."',
-  },
-];
+const testimonialMeta = [
+  { name: 'Sarah Chen', roleKey: 'sp.role1', company: 'TechCorp', image: '/images/user1.jpg', textKey: 'sp.q1' },
+  { name: 'Marcus Rodriguez', roleKey: 'sp.role2', company: 'DesignStudio', image: '/images/user2.jpg', textKey: 'sp.q2' },
+  { name: 'Priya Patel', roleKey: 'sp.role3', company: 'StartupHub', image: '/images/user3.jpg', textKey: 'sp.q3' },
+] as const;
 
 const clientLogos = ['TechCorp', 'DesignStudio', 'StartupHub', 'InnovateLab', 'GlobalTech'];
 
 export default function SocialProof() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { t, dir } = useLanguage();
+
+  const testimonials: Testimonial[] = testimonialMeta.map((m) => ({
+    name: m.name,
+    role: t(m.roleKey),
+    company: m.company,
+    image: m.image,
+    text: t(m.textKey),
+  }));
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -65,8 +57,8 @@ export default function SocialProof() {
     <section className="py-20 bg-gradient-to-b from-black to-smart-charcoal">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-6">Trusted by Industry Leaders</h2>
-          <p className="text-xl text-smart-silver/80">Join thousands of professionals who've transformed their networking</p>
+          <h2 className="text-4xl font-bold mb-6">{t('sp.title')}</h2>
+          <p className="text-xl text-smart-silver/80">{t('sp.subtitle')}</p>
         </div>
 
         {/* Testimonials Carousel */}
@@ -74,13 +66,13 @@ export default function SocialProof() {
           <div className="overflow-hidden">
             <div
               className="flex transition-transform duration-500 ease-in-out"
-              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+              style={{ transform: `translateX(${dir === 'rtl' ? '' : '-'}${currentIndex * 100}%)` }}
             >
               {testimonials.map((testimonial, index) => (
                 <div key={index} className="min-w-full px-4">
                   <div className="sw-card testimonial-card p-8 rounded-2xl relative z-10">
                     <div className="flex items-center mb-6">
-                      <div className="relative w-16 h-16 rounded-full overflow-hidden mr-4 flex-shrink-0">
+                      <div className="relative w-16 h-16 rounded-full overflow-hidden mr-4 rtl:mr-0 rtl:ml-4 flex-shrink-0">
                         <Image
                           src={testimonial.image}
                           alt={testimonial.name}
@@ -136,7 +128,7 @@ export default function SocialProof() {
 
         {/* Client Logos */}
         <div className="mt-16 text-center">
-          <p className="text-smart-silver/60 mb-8">Trusted by leading companies worldwide</p>
+          <p className="text-smart-silver/60 mb-8">{t('sp.trustedBy')}</p>
           <div className="flex flex-wrap justify-center items-center gap-8 opacity-60">
             {clientLogos.map((logo, index) => (
               <div key={index} className="text-2xl font-bold">

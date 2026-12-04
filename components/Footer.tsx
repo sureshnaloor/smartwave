@@ -7,36 +7,39 @@ import {
   Github, Mail, MapPin, Phone,
   ArrowUpRight
 } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+import Logo from '@/components/Logo';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
 
   const footerLinks = [
     {
-      title: 'Platform',
+      title: t('footer.platform'),
       links: [
-        { name: 'Pricing', href: '/pricing' },
-        { name: 'Store', href: '/store' },
-        { name: 'Digital Profile', href: '/myprofile' },
-        { name: 'Guide Me', href: '/guide-me' },
+        { name: t('footer.link.pricing'), href: '/pricing' },
+        { name: t('footer.link.store'), href: '/store' },
+        { name: t('footer.link.digitalProfile'), href: '/myprofile' },
+        { name: t('footer.link.guideMe'), href: '/guide-me' },
       ]
     },
     {
-      title: 'Company',
+      title: t('footer.company'),
       links: [
-        { name: 'About Us', href: '/about-smartwave' },
-        { name: 'Contact', href: '/contact-us' },
-        { name: 'Terms of Service', href: '/terms' },
-        { name: 'Privacy Policy', href: '/privacy' },
+        { name: t('footer.link.about'), href: '/about-smartwave' },
+        { name: t('footer.link.contact'), href: '/contact-us' },
+        { name: t('footer.link.terms'), href: '/terms' },
+        { name: t('footer.link.privacy'), href: '/privacy' },
       ]
     },
     {
-      title: 'Support',
+      title: t('footer.support'),
       links: [
-        { name: 'Help Center', href: '#' },
-        { name: 'Documentation', href: '#' },
-        { name: 'API Status', href: '#' },
-        { name: 'Custom Orders', href: '/contact-us' },
+        { name: t('footer.link.help'), href: '#' },
+        { name: t('footer.link.docs'), href: '#' },
+        { name: t('footer.link.apiStatus'), href: '#' },
+        { name: t('footer.link.customOrders'), href: '/contact-us' },
       ]
     }
   ];
@@ -58,16 +61,9 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-20">
           {/* Brand Column */}
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center gap-3 mb-6 no-underline group w-fit">
-              <div className="logo-icon transition-transform duration-300 group-hover:scale-110">
-                <span className="logo-icon-text">sw</span>
-              </div>
-              <span className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                SmartWave
-              </span>
-            </Link>
+            <Logo size={32} className="mb-6 [&_span:last-child]:text-2xl" />
             <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-sm leading-relaxed">
-              The next generation of professional networking. Sustainable, smart, and seamlessly integrated with your digital life.
+              {t('footer.tagline')}
             </p>
             <div className="flex gap-4">
               {socialLinks.map((social, idx) => (
@@ -96,7 +92,7 @@ const Footer = () => {
                       className="group flex items-center text-gray-500 dark:text-gray-400 hover:text-smart-teal dark:hover:text-smart-teal transition-colors duration-200"
                     >
                       <span className="text-sm font-medium">{link.name}</span>
-                      <ArrowUpRight className="h-3 w-3 ml-1 opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300" />
+                      <ArrowUpRight className="h-3 w-3 ml-1 rtl:ml-0 rtl:mr-1 rtl:-scale-x-100 opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300" />
                     </Link>
                   </li>
                 ))}
@@ -107,13 +103,13 @@ const Footer = () => {
           {/* Contact Column */}
           <div className="lg:col-span-1 min-w-[180px]">
             <h4 className="text-gray-900 dark:text-white font-bold mb-6 tracking-wide uppercase text-xs">
-              Stay Connected
+              {t('footer.stayConnected')}
             </h4>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-smart-teal mt-0.5" />
                 <div>
-                  <p className="text-xs text-gray-400 mb-1 font-semibold uppercase tracking-tighter">Email Us</p>
+                  <p className="text-xs text-gray-400 mb-1 font-semibold uppercase tracking-tighter">{t('footer.emailUs')}</p>
                   <a href="mailto:smart@smartwave.name" className="text-sm text-gray-600 dark:text-gray-300 hover:text-smart-teal transition-colors">
                     smart@smartwave.name
                   </a>
@@ -122,9 +118,9 @@ const Footer = () => {
               <div className="flex items-start gap-3">
                 <MapPin className="h-5 w-5 text-smart-amber mt-0.5" />
                 <div>
-                  <p className="text-xs text-gray-400 mb-1 font-semibold uppercase tracking-tighter">Location</p>
+                  <p className="text-xs text-gray-400 mb-1 font-semibold uppercase tracking-tighter">{t('footer.location')}</p>
                   <p className="text-sm text-gray-600 dark:text-gray-300">
-                    xBeyond LLP<br />Global Presence
+                    xBeyond LLP<br />{t('footer.globalPresence')}
                   </p>
                 </div>
               </div>
@@ -138,14 +134,14 @@ const Footer = () => {
             <span>© {currentYear} SmartWave Cards.</span>
             <span className="hidden md:block w-1 h-1 bg-gray-300 dark:bg-gray-700 rounded-full" />
             <span className="flex items-center gap-1">
-              Crafted by <span className="text-smart-teal font-bold tracking-tight">xBeyond LLP</span>
+              {t('footer.craftedBy')} <span className="text-smart-teal font-bold tracking-tight">xBeyond LLP</span>
             </span>
           </div>
 
           <div className="flex gap-8 text-xs font-semibold uppercase tracking-widest text-gray-400">
-            <Link href="/privacy" className="hover:text-smart-teal transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-smart-teal transition-colors">Terms</Link>
-            <Link href="/contact" className="hover:text-smart-teal transition-colors">Contact</Link>
+            <Link href="/privacy" className="hover:text-smart-teal transition-colors">{t('footer.bottom.privacy')}</Link>
+            <Link href="/terms" className="hover:text-smart-teal transition-colors">{t('footer.bottom.terms')}</Link>
+            <Link href="/contact" className="hover:text-smart-teal transition-colors">{t('footer.bottom.contact')}</Link>
           </div>
         </div>
       </div>

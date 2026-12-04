@@ -1,49 +1,52 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { useLanguage } from '@/context/LanguageContext';
+import type { TranslationKey } from '@/lib/i18n/translations';
 
 interface Theme {
   id: string;
-  name: string;
+  nameKey: TranslationKey;
   gradient: string;
   textColor: string;
 }
 
 const themes: Theme[] = [
-  { id: 'minimalist', name: 'Minimalist', gradient: '#ffffff', textColor: '#1a1a1a' },
-  { id: 'corporate', name: 'Corporate', gradient: '#1e3a8a', textColor: '#ffffff' },
-  { id: 'luxury', name: 'Luxury', gradient: '#1a1a1a', textColor: '#ffffff' },
-  { id: 'creative', name: 'Creative', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%)', textColor: '#ffffff' },
-  { id: 'tech', name: 'Tech', gradient: '#0f172a', textColor: '#ffffff' },
-  { id: 'nature', name: 'Nature', gradient: '#166534', textColor: '#ffffff' },
-  { id: 'elegant', name: 'Elegant', gradient: '#ffffff', textColor: '#1a1a1a' },
-  { id: 'modern', name: 'Modern', gradient: '#1e293b', textColor: '#ffffff' },
-  { id: 'classic', name: 'Classic', gradient: 'linear-gradient(135deg, #92400e 0%, #d97706 100%)', textColor: '#ffffff' },
-  { id: 'startup', name: 'Startup', gradient: '#9333ea', textColor: '#ffffff' },
-  { id: 'premium', name: 'Premium', gradient: '#1e293b', textColor: '#ffffff' },
-  { id: 'vibrant', name: 'Vibrant', gradient: 'linear-gradient(135deg, #f97316 0%, #dc2626 100%)', textColor: '#ffffff' },
-  { id: 'subtle', name: 'Subtle', gradient: '#ffffff', textColor: '#1a1a1a' },
-  { id: 'bold', name: 'Bold', gradient: '#0c1226', textColor: '#ffffff' },
-  { id: 'professional', name: 'Professional', gradient: '#2563eb', textColor: '#ffffff' },
+  { id: 'minimalist', nameKey: 'cc.theme.minimalist', gradient: '#ffffff', textColor: '#1a1a1a' },
+  { id: 'corporate', nameKey: 'cc.theme.corporate', gradient: '#1e3a8a', textColor: '#ffffff' },
+  { id: 'luxury', nameKey: 'cc.theme.luxury', gradient: '#1a1a1a', textColor: '#ffffff' },
+  { id: 'creative', nameKey: 'cc.theme.creative', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%)', textColor: '#ffffff' },
+  { id: 'tech', nameKey: 'cc.theme.tech', gradient: '#0f172a', textColor: '#ffffff' },
+  { id: 'nature', nameKey: 'cc.theme.nature', gradient: '#166534', textColor: '#ffffff' },
+  { id: 'elegant', nameKey: 'cc.theme.elegant', gradient: '#ffffff', textColor: '#1a1a1a' },
+  { id: 'modern', nameKey: 'cc.theme.modern', gradient: '#1e293b', textColor: '#ffffff' },
+  { id: 'classic', nameKey: 'cc.theme.classic', gradient: 'linear-gradient(135deg, #92400e 0%, #d97706 100%)', textColor: '#ffffff' },
+  { id: 'startup', nameKey: 'cc.theme.startup', gradient: '#9333ea', textColor: '#ffffff' },
+  { id: 'premium', nameKey: 'cc.theme.premium', gradient: '#1e293b', textColor: '#ffffff' },
+  { id: 'vibrant', nameKey: 'cc.theme.vibrant', gradient: 'linear-gradient(135deg, #f97316 0%, #dc2626 100%)', textColor: '#ffffff' },
+  { id: 'subtle', nameKey: 'cc.theme.subtle', gradient: '#ffffff', textColor: '#1a1a1a' },
+  { id: 'bold', nameKey: 'cc.theme.bold', gradient: '#0c1226', textColor: '#ffffff' },
+  { id: 'professional', nameKey: 'cc.theme.professional', gradient: '#2563eb', textColor: '#ffffff' },
 ];
 
-const colors = [
-  { name: 'Teal', value: '#00d4aa' },
-  { name: 'Amber', value: '#ffb347' },
-  { name: 'Blue', value: '#3b82f6' },
-  { name: 'Purple', value: '#8b5cf6' },
-  { name: 'Pink', value: '#ec4899' },
+const colors: { nameKey: TranslationKey; value: string }[] = [
+  { nameKey: 'cc.color.teal', value: '#00d4aa' },
+  { nameKey: 'cc.color.amber', value: '#ffb347' },
+  { nameKey: 'cc.color.blue', value: '#3b82f6' },
+  { nameKey: 'cc.color.purple', value: '#8b5cf6' },
+  { nameKey: 'cc.color.pink', value: '#ec4899' },
 ];
 
-const fonts = [
-  { value: 'display', label: 'Modern Sans' },
-  { value: 'serif', label: 'Classic Serif' },
-  { value: 'mono', label: 'Tech Mono' },
+const fonts: { value: string; labelKey: TranslationKey }[] = [
+  { value: 'display', labelKey: 'cc.font.display' },
+  { value: 'serif', labelKey: 'cc.font.serif' },
+  { value: 'mono', labelKey: 'cc.font.mono' },
 ];
 
 export default function CardCustomizer() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const { t } = useLanguage();
   const [selectedTheme, setSelectedTheme] = useState<Theme>(themes[2]); // Luxury theme selected by default
   const [selectedColor, setSelectedColor] = useState(colors[0].value);
   const [selectedFont, setSelectedFont] = useState(fonts[0].value);
@@ -101,17 +104,17 @@ export default function CardCustomizer() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            Design Your <span className="text-gradient">SmartWave Card</span>
+            {t('cc.title1')} <span className="text-gradient">{t('cc.title2')}</span>
           </h2>
           <p className="text-xl text-slate-600 dark:text-smart-silver/80 max-w-3xl mx-auto">
-            Create your perfect NFC business card with our interactive studio. Choose from 15+ premium themes, customize colors, and see your QR code generate in real-time.
+            {t('cc.subtitle')}
           </p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Theme Selector */}
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold mb-4">Choose Your Theme</h3>
+            <h3 className="text-xl font-semibold mb-4">{t('cc.chooseTheme')}</h3>
             <div className="grid grid-cols-3 gap-3">
               {themes.map((theme) => (
                 <button
@@ -133,7 +136,7 @@ export default function CardCustomizer() {
                     ? 'text-smart-teal'
                     : 'text-slate-600 dark:text-smart-silver'
                     }`}>
-                    {theme.name}
+                    {t(theme.nameKey)}
                   </span>
                 </button>
               ))}
@@ -177,17 +180,17 @@ export default function CardCustomizer() {
                   </div>
                 )}
               </div>
-              <p className="text-sm text-smart-silver/60 mt-2">Scan to connect instantly</p>
+              <p className="text-sm text-smart-silver/60 mt-2">{t('cc.scan')}</p>
             </div>
           </div>
 
           {/* Customization Controls */}
           <div className="space-y-6">
-            <h3 className="text-xl font-semibold mb-4">Customize</h3>
+            <h3 className="text-xl font-semibold mb-4">{t('cc.customize')}</h3>
 
             {/* Color Picker */}
             <div>
-              <label className="block text-sm font-medium mb-2">Accent Color</label>
+              <label className="block text-sm font-medium mb-2">{t('cc.accentColor')}</label>
               <div className="flex space-x-2">
                 {colors.map((color) => (
                   <button
@@ -198,7 +201,7 @@ export default function CardCustomizer() {
                       : 'border-white/20 hover:border-white/40'
                       }`}
                     style={{ backgroundColor: color.value }}
-                    title={color.name}
+                    title={t(color.nameKey)}
                   />
                 ))}
               </div>
@@ -206,7 +209,7 @@ export default function CardCustomizer() {
 
             {/* Typography */}
             <div>
-              <label className="block text-sm font-medium mb-2">Typography</label>
+              <label className="block text-sm font-medium mb-2">{t('cc.typography')}</label>
               <select
                 id="fontSelector"
                 value={selectedFont}
@@ -215,7 +218,7 @@ export default function CardCustomizer() {
               >
                 {fonts.map((font) => (
                   <option key={font.value} value={font.value}>
-                    {font.label}
+                    {t(font.labelKey)}
                   </option>
                 ))}
               </select>
@@ -224,7 +227,7 @@ export default function CardCustomizer() {
             {/* Contact Info */}
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Name</label>
+                <label className="block text-sm font-medium mb-1">{t('cc.name')}</label>
                 <input
                   type="text"
                   id="cardName"
@@ -234,7 +237,7 @@ export default function CardCustomizer() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Title</label>
+                <label className="block text-sm font-medium mb-1">{t('cc.jobTitle')}</label>
                 <input
                   type="text"
                   id="cardTitle"
@@ -244,7 +247,7 @@ export default function CardCustomizer() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Company</label>
+                <label className="block text-sm font-medium mb-1">{t('cc.company')}</label>
                 <input
                   type="text"
                   id="cardCompany"
@@ -259,7 +262,7 @@ export default function CardCustomizer() {
               onClick={handleAction}
               className="w-full bg-smart-teal hover:bg-smart-teal/80 text-smart-charcoal py-4 rounded-xl font-bold transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-smart-teal/20"
             >
-              Sign up for digital card experience
+              {t('cc.cta')}
             </button>
           </div>
         </div>

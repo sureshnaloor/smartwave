@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function PhoneDemo() {
     const nfcAnimationRef = useRef<HTMLDivElement>(null);
     const cardOverlayRef = useRef<HTMLDivElement>(null);
+    const { t } = useLanguage();
 
     useEffect(() => {
         // Simulate NFC tap interaction
@@ -32,7 +34,7 @@ export default function PhoneDemo() {
                         <div className="w-16 h-16 bg-smart-teal/20 rounded-full flex items-center justify-center mx-auto mb-4">
                             <span className="text-2xl">📱</span>
                         </div>
-                        <p className="text-gray-600 dark:text-smart-silver/60">Tap a SmartWave card here</p>
+                        <p className="text-gray-600 dark:text-smart-silver/60">{t('pd.tapHere')}</p>
                     </div>
 
                     {/* NFC Animation */}
@@ -56,8 +58,8 @@ export default function PhoneDemo() {
                                     <span className="text-smart-charcoal font-bold">JS</span>
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-lg">John Smith</h3>
-                                    <p className="text-gray-600 text-sm">Creative Director</p>
+                                    <h3 className="font-bold text-lg">{t('pd.name')}</h3>
+                                    <p className="text-gray-600 text-sm">{t('pd.role')}</p>
                                 </div>
                             </div>
 
@@ -82,10 +84,10 @@ export default function PhoneDemo() {
 
                             <div className="flex space-x-3">
                                 <button className="flex-1 bg-smart-teal text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-smart-teal/80 transition-colors">
-                                    Save Contact
+                                    {t('pd.save')}
                                 </button>
                                 <button className="flex-1 border border-gray-300 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
-                                    Add to Wallet
+                                    {t('pd.addWallet')}
                                 </button>
                             </div>
                         </div>

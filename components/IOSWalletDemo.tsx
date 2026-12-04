@@ -2,8 +2,10 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { flushSync } from 'react-dom';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function IOSWalletDemo() {
+    const { t } = useLanguage();
     const [showBadge, setShowBadge] = useState(false);
     const [showNotification, setShowNotification] = useState(false);
     const [showWalletPass, setShowWalletPass] = useState(false);
@@ -200,7 +202,7 @@ export default function IOSWalletDemo() {
                 <div className="wallet-screen ios-wallet-bg p-4 relative" id="iosWallet">
                     {/* Wallet Header */}
                     <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Wallet</h2>
+                        <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{t('iw.wallet')}</h2>
                         <div className="relative">
                             <span className="text-gray-600 dark:text-gray-400">🔍</span>
                         </div>
@@ -208,7 +210,7 @@ export default function IOSWalletDemo() {
 
                     {/* Credit Cards Section */}
                     <div className="mb-6">
-                        <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">CARDS</h3>
+                        <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">{t('iw.cards')}</h3>
                         <div className="wallet-card">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center">
@@ -227,7 +229,7 @@ export default function IOSWalletDemo() {
 
                     {/* Passes Section */}
                     <div>
-                        <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">PASSES</h3>
+                        <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">{t('iw.passes')}</h3>
 
                         {/* SmartWave Business Card */}
                         {showWalletPass && (
@@ -242,8 +244,8 @@ export default function IOSWalletDemo() {
                                             <span className="text-smart-charcoal font-bold text-xs">SW</span>
                                         </div>
                                         <div>
-                                            <p className="font-medium text-gray-800 dark:text-white">John Smith</p>
-                                            <p className="text-sm opacity-80 text-gray-700 dark:text-gray-300">Creative Director</p>
+                                            <p className="font-medium text-gray-800 dark:text-white">{t('iw.name')}</p>
+                                            <p className="text-sm opacity-80 text-gray-700 dark:text-gray-300">{t('iw.role')}</p>
                                         </div>
                                     </div>
                                     <div className="relative">
@@ -259,7 +261,7 @@ export default function IOSWalletDemo() {
                                     </div>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                    <p className="text-xs opacity-60 text-gray-700 dark:text-gray-300">SmartWave Business Card</p>
+                                    <p className="text-xs opacity-60 text-gray-700 dark:text-gray-300">{t('iw.cardLabel')}</p>
                                     <span className="text-xs opacity-60">📱</span>
                                 </div>
                             </div>
@@ -273,14 +275,14 @@ export default function IOSWalletDemo() {
                                         <span className="text-white font-bold text-xs">★</span>
                                     </div>
                                     <div>
-                                        <p className="font-medium text-gray-800">Coffee Shop Rewards</p>
-                                        <p className="text-sm opacity-80 text-gray-700">12 points</p>
+                                        <p className="font-medium text-gray-800">{t('iw.loyalty')}</p>
+                                        <p className="text-sm opacity-80 text-gray-700">{t('iw.points')}</p>
                                     </div>
                                 </div>
                                 <span className="text-smart-amber">⭐</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <p className="text-xs opacity-60 text-gray-700">Loyalty Program</p>
+                                <p className="text-xs opacity-60 text-gray-700">{t('iw.loyaltyLabel')}</p>
                                 <span className="text-xs opacity-60">☕</span>
                             </div>
                         </div>
@@ -293,14 +295,14 @@ export default function IOSWalletDemo() {
                                         <span className="text-white font-bold text-xs">🎫</span>
                                     </div>
                                     <div>
-                                        <p className="font-medium text-gray-800">Tech Conference 2025</p>
-                                        <p className="text-sm opacity-80 text-gray-700">March 15, 2025</p>
+                                        <p className="font-medium text-gray-800">{t('iw.event')}</p>
+                                        <p className="text-sm opacity-80 text-gray-700">{t('iw.eventDate')}</p>
                                     </div>
                                 </div>
                                 <span className="text-smart-teal">🎪</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <p className="text-xs opacity-60 text-gray-700">Event Ticket</p>
+                                <p className="text-xs opacity-60 text-gray-700">{t('iw.eventLabel')}</p>
                                 <span className="text-xs opacity-60">📅</span>
                             </div>
                         </div>
@@ -318,8 +320,8 @@ export default function IOSWalletDemo() {
                                     <span className="text-smart-charcoal font-bold text-xs">SW</span>
                                 </div>
                                 <div>
-                                    <p className="text-sm font-medium text-gray-800 dark:text-white">John Smith updated his contact info</p>
-                                    <p className="text-xs text-gray-800 dark:text-gray-600">Tap to view updated card</p>
+                                    <p className="text-sm font-medium text-gray-800 dark:text-white">{t('iw.notif')}</p>
+                                    <p className="text-xs text-gray-800 dark:text-gray-600">{t('iw.notifSub')}</p>
                                 </div>
                             </div>
                         </div>

@@ -19,6 +19,29 @@ export const countries = [
   { code: 'BH', name: 'Bahrain', currency: 'BHD', flag: '🇧🇭' },
 ] as const;
 
+const DEFAULT_COUNTRY: Country = {
+  code: 'US',
+  name: 'United States',
+  currency: 'USD',
+  flag: '🇺🇸'
+};
+
+/** GCC states without their own entry default to KSA (SAR pricing) */
+const GCC_FALLBACK_CODES = ['SA', 'AE', 'BH', 'KW', 'OM', 'QA'];
+
+function geoDefaultCountry(): Country {
+  if (typeof document === 'undefined') return DEFAULT_COUNTRY;
+  const match = document.cookie.match(/(?:^|; )sw-country=([A-Z]{2})(?:;|$)/);
+  const code = match?.[1];
+  if (!code) return DEFAULT_COUNTRY;
+  const known = countries.find((c) => c.code === code);
+  if (known) return known;
+  if (GCC_FALLBACK_CODES.includes(code)) {
+    return countries.find((c) => c.code === 'SA') ?? DEFAULT_COUNTRY;
+  }
+  return DEFAULT_COUNTRY;
+}
+
 type CountryContextType = {
   selectedCountry: Country;
   setCountry: (country: Country) => Promise<void>;
@@ -29,12 +52,14 @@ const CountryContext = createContext<CountryContextType | undefined>(undefined);
 
 export function CountryProvider({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
-  const [selectedCountry, setSelectedCountry] = useState<Country>({
-    code: 'US',
-    name: 'United States',
-    currency: 'USD',
-    flag: '🇺🇸'
-  });
+  const [selectedCountry, setSelectedCountry] = useState<Country>(DEFAULT_COUNTRY);
+
+  // Anonymous visitors: adopt the geo-detected country (set by middleware) — GCC defaults to SAR
+  useEffect(() => {
+    if (status !== 'authenticated') {
+      setSelectedCountry(geoDefaultCountry());
+    }
+  }, [status]);
 
   // Load user's country preference on mount or when auth status changes
   useEffect(() => {
@@ -45,23 +70,13 @@ export function CountryProvider({ children }: { children: React.ReactNode }) {
           if (data.country) {
             setSelectedCountry(data.country);
           } else {
-            // If no preference is set, use default USD
-            setSelectedCountry({
-              code: 'US',
-              name: 'United States',
-              currency: 'USD',
-              flag: '🇺🇸'
-            });
+            // If no preference is set, fall back to the geo-detected country
+            setSelectedCountry(geoDefaultCountry());
           }
         })
         .catch(() => {
-          // On error, use default USD
-          setSelectedCountry({
-            code: 'US',
-            name: 'United States',
-            currency: 'USD',
-            flag: '🇺🇸'
-          });
+          // On error, fall back to the geo-detected country
+          setSelectedCountry(geoDefaultCountry());
         });
     }
   }, [status]);

@@ -1,31 +1,36 @@
+'use client';
+
 import { motion } from "framer-motion";
 import { CldImage } from 'next-cloudinary';
-
-const testimonials = [
-  {
-    quote: "SmartWave has completely transformed how I network. The digital cards are professional and impressive!",
-    author: "Aizel Johnson",
-    title: "Marketing Director",
-    company: "Tech Innovations",
-    image: "smartwave/techlady_glxzl7"
-  },
-  {
-    quote: "The AI-powered features make creating and updating my business card effortless. Highly recommended!",
-    author: "Harish Aiyengar",
-    title: "Software Engineer",
-    company: "Digital Solutions Inc",
-    image: "smartwave/techindian_bkhy5u"
-  },
-  {
-    quote: "As a sustainability advocate, I love how SmartWave helps reduce paper waste while maintaining professionalism.",
-    author: "Ahmed Al Aiman",
-    title: "Environmental Consultant",
-    company: "Green Future",
-    image: "smartwave/techsaudi_uwvmnf"
-  }
-];
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Testimonials() {
+  const { t } = useLanguage();
+
+  const testimonials = [
+    {
+      quote: t('testimonials.q1'),
+      author: "Aizel Johnson",
+      title: t('testimonials.role1'),
+      company: "Tech Innovations",
+      image: "smartwave/techlady_glxzl7"
+    },
+    {
+      quote: t('testimonials.q2'),
+      author: "Harish Aiyengar",
+      title: t('testimonials.role2'),
+      company: "Digital Solutions Inc",
+      image: "smartwave/techindian_bkhy5u"
+    },
+    {
+      quote: t('testimonials.q3'),
+      author: "Ahmed Al Aiman",
+      title: t('testimonials.role3'),
+      company: "Green Future",
+      image: "smartwave/techsaudi_uwvmnf"
+    }
+  ];
+
   return (
     <section className="py-24 bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4">
@@ -37,10 +42,10 @@ export default function Testimonials() {
           className="text-center mb-16"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            What Our Users Say
+            {t('testimonials.title')}
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-300">
-            Join thousands of satisfied professionals using SmartWave
+            {t('testimonials.subtitle')}
           </p>
         </motion.div>
 
@@ -68,7 +73,7 @@ export default function Testimonials() {
               />
 
               <div className="flex items-center mb-6">
-                <div className="relative w-16 h-16 mr-4">
+                <div className="relative w-16 h-16 mr-4 rtl:mr-0 rtl:ml-4">
                   <CldImage
                     src={testimonial.image}
                     alt={testimonial.author}

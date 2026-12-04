@@ -7,11 +7,17 @@ import { Card } from "@/components/ui/card"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import Image from "next/image"
+import { usePricingRates } from "@/hooks/usePricingRates"
+import { useLanguage } from "@/context/LanguageContext"
 
 export default function PricingCommunity() {
   const { selectedCountry } = useCountry()
-  const rates = currencyConfig[selectedCountry.currency]?.rates || currencyConfig.USD.rates
+  const fallbackRates = currencyConfig[selectedCountry.currency]?.rates || currencyConfig.USD.rates
   const currency = currencyConfig[selectedCountry.currency] || currencyConfig.USD
+  const pricingTable = usePricingRates()
+  const { t } = useLanguage()
+  // Admin-managed prices (from /api/pricing) override static defaults when available.
+  const rates = pricingTable?.[selectedCountry.currency] ?? fallbackRates
 
   const formatPrice = (price: number) => {
     return currency.position === 'before' 
@@ -60,10 +66,9 @@ export default function PricingCommunity() {
     <div className="py-24 bg-gradient-to-b from-background to-primary/5">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold mb-6">Stay Current in the Gig Economy</h2>
+          <h2 className="text-3xl font-bold mb-6">{t('pc.title')}</h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Your career is dynamic. Your business card should be too. Join our community of freelancers, 
-            entrepreneurs, and professionals who keep their digital presence fresh and relevant.
+            {t('pc.subtitle')}
           </p>
         </div>
 
@@ -74,23 +79,23 @@ export default function PricingCommunity() {
             transition={{ duration: 0.5 }}
             className="space-y-6"
           >
-            <h3 className="text-2xl font-semibold">Join Our Thriving Community</h3>
+            <h3 className="text-2xl font-semibold">{t('pc.communityTitle')}</h3>
             <ul className="space-y-4">
               <li className="flex items-center gap-3">
                 <span className="text-2xl">🌐</span>
-                <span>Network with like-minded professionals</span>
+                <span>{t('pc.p1')}</span>
               </li>
               <li className="flex items-center gap-3">
                 <span className="text-2xl">💼</span>
-                <span>Share opportunities and insights</span>
+                <span>{t('pc.p2')}</span>
               </li>
               <li className="flex items-center gap-3">
                 <span className="text-2xl">🚀</span>
-                <span>Showcase your evolving skillset</span>
+                <span>{t('pc.p3')}</span>
               </li>
               <li className="flex items-center gap-3">
                 <span className="text-2xl">🎯</span>
-                <span>Stay relevant in your industry</span>
+                <span>{t('pc.p4')}</span>
               </li>
             </ul>
           </motion.div>

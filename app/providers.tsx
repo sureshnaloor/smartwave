@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from '@/context/ThemeContext';
 import { CountryProvider } from '@/context/CountryContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import SessionProviderWrapper from './SessionProviderWrapper';
 import { Toaster } from 'sonner';
 import { CartProvider } from '@/context/CartContext';
@@ -12,8 +13,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider>
         <CountryProvider>
           <CartProvider>
-            {children}
-            <Toaster richColors position="top-center" />
+            <LanguageProvider>
+              {children}
+              <Toaster richColors position="top-center" />
+            </LanguageProvider>
           </CartProvider>
         </CountryProvider>
       </ThemeProvider>

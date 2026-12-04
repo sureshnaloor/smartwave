@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import AuroraBackground from '@/components/ui/AuroraBackground';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function DemoHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
 
   useEffect(() => {
     setMounted(true);
@@ -118,17 +120,17 @@ export default function DemoHero() {
             <div className="space-y-8">
               <div className="space-y-4">
                 <div className="inline-flex items-center px-4 py-2 bg-smart-teal/10 border border-smart-teal/30 rounded-full text-teal-800 dark:text-smart-teal text-sm font-medium">
-                  🚀 Next Generation Business Cards
+                  {t('hero.badge')}
                 </div>
                 <div className="relative">
                   <div className="absolute -inset-1 bg-gradient-to-r from-sw-copper/10 via-smart-teal/10 to-sw-aurora/10 dark:from-sw-copper/30 dark:via-smart-teal/20 dark:to-sw-aurora/30 blur-2xl rounded-full"></div>
                   <h1 className="relative text-5xl lg:text-7xl font-display font-extrabold leading-tight">
-                    <span className="block">Your Identity,</span>
-                    <span className="block text-gradient">One Tap Away</span>
+                    <span className="block">{t('hero.title1')}</span>
+                    <span className="block text-gradient">{t('hero.title2')}</span>
                   </h1>
                 </div>
                 <p className="text-xl text-slate-600 dark:text-smart-silver/80 leading-relaxed max-w-lg">
-                  Premium NFC business cards with digital profiles that update instantly.
+                  {t('hero.subtitle')}
                 </p>
               </div>
 
@@ -137,13 +139,13 @@ export default function DemoHero() {
                   onClick={scrollToCustomizer}
                   className="sw-btn-primary px-8 py-4 text-center"
                 >
-                  Design Your Card
+                  {t('hero.ctaDesign')}
                 </button>
                 <button
                   onClick={playDemo}
                   className="sw-btn-ghost px-8 py-4 text-center"
                 >
-                  Learn More
+                  {t('hero.ctaLearn')}
                 </button>
               </div>
 
@@ -151,15 +153,15 @@ export default function DemoHero() {
               <div className="grid grid-cols-3 gap-6 pt-8">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-smart-teal">20%</div>
-                  <div className="text-sm text-slate-500 dark:text-smart-silver/60">Market Growth</div>
+                  <div className="text-sm text-slate-500 dark:text-smart-silver/60">{t('hero.statGrowth')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-smart-amber">$4.2B</div>
-                  <div className="text-sm text-slate-500 dark:text-smart-silver/60">Market Size</div>
+                  <div className="text-sm text-slate-500 dark:text-smart-silver/60">{t('hero.statSize')}</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-smart-charcoal dark:text-white">70%</div>
-                  <div className="text-sm text-slate-500 dark:text-smart-silver/60">Contactless Rise</div>
+                  <div className="text-sm text-slate-500 dark:text-smart-silver/60">{t('hero.statContactless')}</div>
                 </div>
               </div>
             </div>

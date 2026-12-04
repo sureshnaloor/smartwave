@@ -3,9 +3,11 @@
 import {motion} from "framer-motion"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import PricingCards from "./plans";
-import NfcCards from "./cards"; 
+import NfcCards from "./cards";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function PricingNewStyle() {
+  const { t } = useLanguage();
   return (
     <>
       <motion.div
@@ -25,10 +27,10 @@ export default function PricingNewStyle() {
             <div className="flex justify-center mb-8">
               <TabsList className="grid w-full max-w-md grid-cols-2">
                 <TabsTrigger value="digital" className="text-lg py-3">
-                  Digital Plans
+                  {t('pricing.tabDigital')}
                 </TabsTrigger>
                 <TabsTrigger value="physical" className="text-lg py-3">
-                  NFC Cards
+                  {t('pricing.tabNfc')}
                 </TabsTrigger>
               </TabsList>
             </div>

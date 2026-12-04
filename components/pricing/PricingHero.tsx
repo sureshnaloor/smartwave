@@ -2,8 +2,10 @@
 
 import { motion } from "framer-motion"
 import Image from "next/image"
+import { useLanguage } from "@/context/LanguageContext"
 
 export default function PricingHero() {
+  const { t } = useLanguage()
   return (
     <div className="relative overflow-hidden bg-gradient-to-b from-primary/10 to-background pt-12 pb-3">
       <motion.div
@@ -14,10 +16,10 @@ export default function PricingHero() {
       >
         <div className="text-center">
           <h1 className="text-2xl md:text-4xl font-bold mb-6">
-            Smart Business Cards for the Digital Age
+            {t('pp.heroTitle')}
           </h1>
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Transform your networking with NFC-enabled cards that blend traditional elegance with digital innovation
+            {t('pp.heroSubtitle')}
           </p>
           <div className="flex justify-center gap-4">
             <Image

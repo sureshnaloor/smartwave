@@ -11,10 +11,59 @@ import Link from "next/link";
 // Add useState import at top
 import { useState } from 'react';
 import { useAuthNavigation } from "@/hooks/useAuthNavigation";
+import { usePricingRates } from "@/hooks/usePricingRates";
+import { useLanguage } from "@/context/LanguageContext";
+import type { TranslationKey } from "@/lib/i18n/translations";
+
+interface CardDef {
+  nameKey: TranslationKey;
+  rateKey: ProductType;
+  headerColor: string;
+  descKey: TranslationKey;
+  featureKeys: TranslationKey[];
+  popular: boolean;
+}
+
+const cards: CardDef[] = [
+  {
+    nameKey: 'card.c1.name',
+    rateKey: "pvc",
+    headerColor: "bg-gradient-to-r from-blue-500 to-cyan-500",
+    descKey: 'card.c1.desc',
+    featureKeys: ['card.c1.f1', 'card.c1.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profile1y'],
+    popular: false
+  },
+  {
+    nameKey: 'card.c2.name',
+    rateKey: "color",
+    headerColor: "bg-gradient-to-r from-orange-400 to-orange-600",
+    descKey: 'card.c2.desc',
+    featureKeys: ['card.c2.f1', 'card.c2.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profile1y'],
+    popular: true
+  },
+  {
+    nameKey: 'card.c3.name',
+    rateKey: "nfc",
+    headerColor: "bg-gradient-to-r from-gray-300 to-slate-400",
+    descKey: 'card.c3.desc',
+    featureKeys: ['card.c3.f1', 'card.c3.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profile2y'],
+    popular: false
+  },
+  {
+    nameKey: 'card.c4.name',
+    rateKey: "premium",
+    headerColor: "bg-gradient-to-r from-yellow-400 to-amber-500",
+    descKey: 'card.c4.desc',
+    featureKeys: ['card.c4.f1', 'card.c4.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profileLifetime'],
+    popular: false
+  }
+];
 
 const NfcCards = () => {
   const { selectedCountry } = useCountry();
   const currency = currencyConfig[selectedCountry.currency] || currencyConfig.USD;
+  const pricingTable = usePricingRates();
+  const { t } = useLanguage();
   const [selectedCard, setSelectedCard] = useState<number | null>(null);
   const handleNavigation = useAuthNavigation();
 
@@ -24,79 +73,24 @@ const NfcCards = () => {
       : `${price} ${currency.symbol}`;
   };
 
-  const getRate = (key: ProductType) => currency.rates[key];
+  // Admin-managed prices (from /api/pricing) override static defaults when available.
+  const getRate = (key: ProductType) =>
+    pricingTable?.[selectedCountry.currency]?.[key] ?? currency.rates[key];
 
-  const cards = [
-    {
-      name: "Basic White",
-      rateKey: "pvc" as ProductType,
-      headerColor: "bg-gradient-to-r from-blue-500 to-cyan-500",
-      description: "Simple and elegant NFC business cards",
-      features: [
-        "White PVC material",
-        "Basic design template",
-        "NFC tap functionality",
-        "Printed QR code",
-        "One year digital profile"
-      ],
-      popular: false
-    },
-    {
-      name: "Color PVC",
-      rateKey: "color" as ProductType,
-      headerColor: "bg-gradient-to-r from-orange-400 to-orange-600",
-      description: "Vibrant full-color business cards",
-      features: [
-        "Full-color PVC material",
-        "Custom color designs",
-        "NFC tap functionality",
-        "Printed QR code",
-        "One year digital profile"
-      ],
-      popular: true
-    },
-    {
-      name: "Premium NFC",
-      rateKey: "nfc" as ProductType,
-      headerColor: "bg-gradient-to-r from-gray-300 to-slate-400",
-      description: "Premium-finish high-quality cards",
-      features: [
-        "Premium thick material",
-        "Advanced design options",
-        "NFC tap functionality",
-        "Printed QR code",
-        "Two year digital profile"
-      ],
-      popular: false
-    },
-    {
-      name: "Premium Plus",
-      rateKey: "premium" as ProductType,
-      headerColor: "bg-gradient-to-r from-yellow-400 to-amber-500",
-      description: "Luxury metal business cards",
-      features: [
-        "Metal construction",
-        "Luxury finish options",
-        "NFC tap functionality",
-        "Printed QR code",
-        "Lifetime digital profile"
-      ],
-      popular: false
-    }
-  ];
+  const isSaudi = selectedCountry.currency === 'SAR';
 
   return (
     <div className="container mx-auto px-4">
       <div className="mb-8 text-center">
-        <h2 className="text-3xl font-bold mb-4">NFC Business Cards</h2>
+        <h2 className="text-3xl font-bold mb-4">{t('card.sectionTitle')}</h2>
         <p className="text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-6">
-          Physical cards with NFC technology and QR codes for in-person networking with a digital advantage
+          {t('card.sectionSubtitle')}
         </p>
 
         {/* Discount Banner */}
         <div className="inline-block bg-teal-50 dark:bg-teal-900/30 border border-teal-200 dark:border-teal-800 rounded-full px-6 py-2">
           <p className="text-sm font-medium text-teal-800 dark:text-teal-300">
-            🎉 <span className="font-bold">Bulk Discounts:</span> 20% off (5+ cards) • 30% off (10+ cards) • 40% off (50+ cards)
+            {t('card.bulkBanner')}
           </p>
         </div>
       </div>
@@ -118,22 +112,22 @@ const NfcCards = () => {
               <div className="absolute inset-0 bg-white/10 opacity-30 transform -skew-x-12 translate-x-16"></div>
             </div>
             <CardHeader>
-              {card.popular && <Badge className="absolute top-4 right-4 bg-blue-600">Best Seller</Badge>}
-              <CardTitle className="text-xl">{card.name}</CardTitle>
+              {card.popular && <Badge className="absolute top-4 right-4 bg-blue-600">{t('card.bestSeller')}</Badge>}
+              <CardTitle className="text-xl">{t(card.nameKey)}</CardTitle>
               <CardDescription className="flex items-baseline mt-2">
                 <span className="text-3xl font-bold text-gray-900 dark:text-white">
                   {formatPrice(getRate(card.rateKey))}
                 </span>
-                <span className="text-gray-500 ml-1">/ card</span>
+                <span className="text-gray-500 ml-1 rtl:mr-1 rtl:ml-0">{t('card.perCard')}</span>
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm">{card.description}</p>
+              <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm">{t(card.descKey)}</p>
               <ul className="space-y-2">
-                {card.features.map((feature, i) => (
+                {card.featureKeys.map((featureKey, i) => (
                   <li key={i} className="flex items-start">
-                    <CheckCircle className="h-4 w-4 text-blue-600 mr-2 flex-shrink-0 mt-0.5" />
-                    <span className="text-sm text-gray-700 dark:text-gray-300">{feature}</span>
+                    <CheckCircle className="h-4 w-4 text-blue-600 mr-2 flex-shrink-0 mt-0.5 rtl:ml-2 rtl:mr-0" />
+                    <span className="text-sm text-gray-700 dark:text-gray-300">{t(featureKey)}</span>
                   </li>
                 ))}
               </ul>
@@ -146,20 +140,27 @@ const NfcCards = () => {
                 }}
                 className={`w-full py-3 ${card.popular ? "sw-btn-premium" : "sw-btn-primary"}`}
               >
-                Order Now
+                {t('card.orderNow')}
               </button>
             </CardFooter>
           </Card>
         ))}
       </div>
 
+      {/* VAT note for Saudi Arabia (15%) */}
+      {isSaudi && (
+        <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-6">
+          {t('pp.vatNote')}
+        </p>
+      )}
+
       <div className="mt-16 text-center">
-        <h3 className="text-xl font-semibold mb-4">Need Custom Quantities or Designs?</h3>
+        <h3 className="text-xl font-semibold mb-4">{t('card.customTitle')}</h3>
         <button
           onClick={() => handleNavigation("/contact")}
           className="sw-btn-ghost px-8 py-4"
         >
-          Contact for Custom Orders
+          {t('card.customCta')}
         </button>
       </div>
     </div>

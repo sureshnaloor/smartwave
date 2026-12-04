@@ -377,6 +377,33 @@
     position: relative;
   }
 
+  /* Logo mark: slow flip around the horizontal axis */
+  .logo-flip-perspective {
+    perspective: 220px;
+    flex-shrink: 0;
+  }
+
+  .logo-flip {
+    transform-style: preserve-3d;
+    animation: logo-flip-x 7s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes logo-flip-x {
+    0% {
+      transform: rotateX(0deg);
+    }
+    100% {
+      transform: rotateX(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-flip {
+      animation: none;
+    }
+  }
+
   /* Logo icon text with cutout/transparent effect */
   .logo-icon-text {
     font-weight: 700;
@@ -1299,18 +1326,18 @@ html.dark .modern-left {
   }
 
   /* Ensure text is visible in light mode - but exclude chart containers and digital cards */
-  html.light h1:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html.light h2:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html.light h3:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html.light h4:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html.light p:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html.light span:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html:not(.dark) h1:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html:not(.dark) h2:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html:not(.dark) h3:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html:not(.dark) h4:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html:not(.dark) p:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *),
-  html:not(.dark) span:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *) {
+  html.light h1:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html.light h2:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html.light h3:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html.light h4:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html.light p:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html.light span:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) h1:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) h2:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) h3:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) h4:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) p:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) span:not(.roi-calculator *):not(.market-chart *):not(#smartwave-digital-card-root *):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *) {
     color: #1a1a1a !important;
   }
 
@@ -1326,8 +1353,8 @@ html.dark .modern-left {
   }
 
   /* Fix text-white in light mode - should be dark, except for digital cards and sw-cards */
-  html.light .text-white:not(.bg-smart-teal):not(.bg-smart-amber):not(.bg-smart-charcoal):not(#smartwave-digital-card-root *):not(.sw-card):not(.sw-card *),
-  html:not(.dark) .text-white:not(.bg-smart-teal):not(.bg-smart-amber):not(.bg-smart-charcoal):not(#smartwave-digital-card-root *):not(.sw-card):not(.sw-card *) {
+  html.light .text-white:not(.bg-smart-teal):not(.bg-smart-amber):not(.bg-smart-charcoal):not(#smartwave-digital-card-root *):not(.sw-card):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *),
+  html:not(.dark) .text-white:not(.bg-smart-teal):not(.bg-smart-amber):not(.bg-smart-charcoal):not(#smartwave-digital-card-root *):not(.sw-card):not(.sw-card *):not(.auth-brand-panel):not(.auth-brand-panel *) {
     color: #1a1a1a !important;
   }
 
@@ -1420,6 +1447,26 @@ html.dark .modern-left {
   html.dark .notification-editor .ql-toolbar.ql-snow * {
     color: #e5e7eb !important; /* gray-200 */
     fill: #e5e7eb !important;
+  }
+
+  /* ── RTL / Arabic support ── */
+  html[dir='rtl'] body {
+    font-family: var(--font-arabic), var(--font-body), var(--font-body-fallback), sans-serif;
+  }
+
+  html[dir='rtl'] h1,
+  html[dir='rtl'] h2,
+  html[dir='rtl'] h3,
+  html[dir='rtl'] h4,
+  html[dir='rtl'] h5,
+  html[dir='rtl'] h6 {
+    font-family: var(--font-arabic), var(--font-heading), sans-serif;
+    letter-spacing: 0;
+  }
+
+  /* Brand mark stays LTR */
+  html[dir='rtl'] .logo-icon-text {
+    direction: ltr;
   }
 }
 

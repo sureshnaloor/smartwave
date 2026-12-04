@@ -3,8 +3,17 @@
 import { Building2, RefreshCw, Leaf, Bell, Users, CheckCircle2 } from 'lucide-react';
 import Image from 'next/image';
 import AuroraBackground from '@/components/ui/AuroraBackground';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function MarketGrowth() {
+  const { t } = useLanguage();
+
+  const teamMembers = [
+    { name: 'Sarah Miller', roleKey: 'mg.role1' as const, statusKey: 'mg.statusActive' as const, statusColor: '!text-green-300' },
+    { name: 'James Chen', roleKey: 'mg.role2' as const, statusKey: 'mg.statusUpdated' as const, statusColor: '!text-blue-300' },
+    { name: 'Elena Rodriguez', roleKey: 'mg.role3' as const, statusKey: 'mg.statusActive' as const, statusColor: '!text-green-300' }
+  ];
+
   return (
     <section className="py-20 bg-black relative overflow-hidden">
       <AuroraBackground />
@@ -22,14 +31,14 @@ export default function MarketGrowth() {
           <div>
             <div className="inline-flex items-center space-x-2 bg-smart-teal/10 px-3 py-1 rounded-full mb-6">
               <Building2 className="w-4 h-4 text-smart-teal" />
-              <span className="text-smart-teal text-sm font-medium">Enterprise Solutions</span>
+              <span className="text-smart-teal text-sm font-medium">{t('mg.badge')}</span>
             </div>
 
             <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-white">
-              Scale Your <span className="text-gradient">Corporate Identity</span>
+              {t('mg.title1')} <span className="text-gradient">{t('mg.title2')}</span>
             </h2>
             <p className="text-xl text-gray-400 mb-8 leading-relaxed">
-              Equip your entire workforce with smart business cards. Manage hundreds of employees from a single dashboard with streamlined ordering and automated onboarding.
+              {t('mg.subtitle')}
             </p>
 
             <div className="space-y-6">
@@ -38,8 +47,8 @@ export default function MarketGrowth() {
                   <RefreshCw className="w-6 h-6 text-smart-teal" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">Dynamic Lifetime Updates</h3>
-                  <p className="text-gray-400">Promotions or department changes? Update employee details instantly across all cards without re-issuing hardware.</p>
+                  <h3 className="text-lg font-semibold text-white mb-2">{t('mg.f1Title')}</h3>
+                  <p className="text-gray-400">{t('mg.f1Desc')}</p>
                 </div>
               </div>
 
@@ -48,8 +57,8 @@ export default function MarketGrowth() {
                   <Leaf className="w-6 h-6 text-green-500" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">Eco-Friendly Impact</h3>
-                  <p className="text-gray-400">Eliminate paper waste completely. Support your company's ESG mandates with sustainable, reusable digital credentials.</p>
+                  <h3 className="text-lg font-semibold text-white mb-2">{t('mg.f2Title')}</h3>
+                  <p className="text-gray-400">{t('mg.f2Desc')}</p>
                 </div>
               </div>
 
@@ -58,8 +67,8 @@ export default function MarketGrowth() {
                   <Bell className="w-6 h-6 text-smart-amber" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-2">Smart Engagement</h3>
-                  <p className="text-gray-400">Push notifications ensure your network always has your team's latest contact info directly in their digital wallets.</p>
+                  <h3 className="text-lg font-semibold text-white mb-2">{t('mg.f3Title')}</h3>
+                  <p className="text-gray-400">{t('mg.f3Desc')}</p>
                 </div>
               </div>
             </div>
@@ -77,15 +86,15 @@ export default function MarketGrowth() {
                   <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
                   <div className="w-3 h-3 rounded-full bg-green-500"></div>
                 </div>
-                <div className="text-xs text-gray-500 font-mono">Enterprise Admin</div>
+                <div className="text-xs text-gray-500 font-mono">{t('mg.adminConsole')}</div>
               </div>
 
               {/* Dashboard Content Mockup */}
               <div className="p-8 bg-gray-900 backdrop-blur">
                 <div className="flex justify-between items-end mb-8">
                   <div>
-                    <h4 className="!text-white font-semibold text-lg">Team Overview</h4>
-                    <p className="!text-gray-300 text-sm">Managing 850 active cards</p>
+                    <h4 className="!text-white font-semibold text-lg">{t('mg.teamOverview')}</h4>
+                    <p className="!text-gray-300 text-sm">{t('mg.managing')}</p>
                   </div>
                   <div className="flex -space-x-3">
                     {[1, 2, 3, 4].map((i) => (
@@ -101,28 +110,24 @@ export default function MarketGrowth() {
 
                 {/* List Mockup */}
                 <div className="space-y-3">
-                  {[
-                    { name: 'Sarah Miller', role: 'Sales Director', status: 'Active', statusColor: '!text-green-300' },
-                    { name: 'James Chen', role: 'Software Engineer', status: 'Updated', statusColor: '!text-blue-300' },
-                    { name: 'Elena Rodriguez', role: 'Product Manager', status: 'Active', statusColor: '!text-green-300' }
-                  ].map((user, idx) => (
+                  {teamMembers.map((user, idx) => (
                     <div key={idx} className="flex items-center justify-between p-4 bg-gray-800/50 rounded-xl border border-gray-700/50 hover:border-gray-600 transition-colors">
                       <div className="flex items-center space-x-4">
                         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-700 to-gray-600"></div>
                         <div>
                           <div className="text-sm font-medium !text-white">{user.name}</div>
-                          <div className="text-xs !text-gray-400">{user.role}</div>
+                          <div className="text-xs !text-gray-400">{t(user.roleKey)}</div>
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
                         <CheckCircle2 className={`w-4 h-4 ${user.statusColor}`} />
-                        <span className={`text-xs font-medium ${user.statusColor}`}>{user.status}</span>
+                        <span className={`text-xs font-medium ${user.statusColor}`}>{t(user.statusKey)}</span>
                       </div>
                     </div>
                   ))}
 
                   <div className="p-4 rounded-xl border border-dashed border-gray-700 text-center !text-gray-400 text-sm hover:border-gray-500 hover:!text-gray-300 cursor-pointer transition-all">
-                    + Bulk Import Employees (CSV)
+                    {t('mg.bulkImport')}
                   </div>
                 </div>
               </div>
@@ -134,10 +139,10 @@ export default function MarketGrowth() {
                 <div className="p-2 bg-green-500/20 rounded-lg">
                   <Leaf className="w-4 h-4 text-green-500" />
                 </div>
-                <span className="text-xs font-medium dark:text-white text-sky-200">Impact Report</span>
+                <span className="text-xs font-medium dark:text-white text-sky-200">{t('mg.impactReport')}</span>
               </div>
               <div className="text-2xl font-bold text-white mb-1">2,450 kg</div>
-              <div className="text-xs text-gray-400">Paper waste saved this year</div>
+              <div className="text-xs text-gray-400">{t('mg.paperSaved')}</div>
             </div>
           </div>
         </div>

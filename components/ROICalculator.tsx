@@ -4,17 +4,23 @@ import { useState, useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
 import { useCountry } from "@/context/CountryContext";
 import { currencyConfig, ProductType } from "@/lib/currencyConfig";
+import { usePricingRates } from "@/hooks/usePricingRates";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ROICalculator() {
     const { selectedCountry } = useCountry();
     const currency = currencyConfig[selectedCountry.currency] || currencyConfig.USD;
+    const pricingTable = usePricingRates();
+    const { t } = useLanguage();
 
     const [teamSize, setTeamSize] = useState(50);
     const [eventsPerYear, setEventsPerYear] = useState(6);
     const [cardCost, setCardCost] = useState(200); // Cost per 1000 traditional cards
     const chartRef = useRef<HTMLDivElement>(null);
 
-    const premiumRate = currency.rates.premium;
+    // Admin-managed price overrides static default when available.
+    const premiumRate =
+        pricingTable?.[selectedCountry.currency]?.premium ?? currency.rates.premium;
 
     // Calculate ROI over 5 years
     const calculateSavings = () => {
@@ -75,13 +81,13 @@ export default function ROICalculator() {
             },
             xAxis: {
                 type: 'category',
-                data: ['Traditional', 'SmartWave'],
+                data: [t('roi.chartTraditional'), t('roi.chartSmartwave')],
                 axisLine: { lineStyle: { color: textColor } },
                 axisLabel: { color: textColor, fontSize: 14, fontWeight: 'bold' }
             },
             yAxis: {
                 type: 'value',
-                name: `Cost (${currency.symbol})`,
+                name: `${t('roi.costAxis')} (${currency.symbol})`,
                 nameTextStyle: { color: textColor, fontSize: 14, fontWeight: 'bold' },
                 axisLine: { lineStyle: { color: textColor } },
                 axisLabel: {
@@ -98,7 +104,7 @@ export default function ROICalculator() {
             },
             series: [
                 {
-                    name: '5-Year Cost',
+                    name: t('roi.chartSeries'),
                     type: 'bar',
                     data: [
                         { value: traditionalCost5Years, itemStyle: { color: '#ff3b30' } },
@@ -131,21 +137,21 @@ export default function ROICalculator() {
             window.removeEventListener('resize', handleResize);
             chart.dispose();
         };
-    }, [teamSize, eventsPerYear, cardCost, currency.symbol, premiumRate]);
+    }, [teamSize, eventsPerYear, cardCost, currency.symbol, premiumRate, t]);
 
     return (
         <div className="roi-calculator-wrapper grid lg:grid-cols-2 gap-12 items-center">
             <div>
                 <h2 className="text-4xl font-bold mb-6 text-gray-900 dark:text-white">
-                    Calculate Your <span className="text-gradient">ROI</span>
+                    {t('roi.title1')} <span className="text-gradient">{t('roi.title2')}</span>
                 </h2>
                 <p className="text-xl text-gray-600 dark:text-white/90 mb-8">
-                    See how much your business can save with SmartWave's digital business cards. Factor in printing costs, environmental impact, and networking efficiency.
+                    {t('roi.subtitle')}
                 </p>
 
                 <div className="space-y-6">
                     <div>
-                        <label className="block text-sm font-medium mb-2 text-gray-900 dark:text-white">Team Size</label>
+                        <label className="block text-sm font-medium mb-2 text-gray-900 dark:text-white">{t('roi.teamSize')}</label>
                         <div className="relative group">
                             <input
                                 type="range"
@@ -167,7 +173,7 @@ export default function ROICalculator() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium mb-2 text-gray-900 dark:text-white">Annual Events per Person</label>
+                        <label className="block text-sm font-medium mb-2 text-gray-900 dark:text-white">{t('roi.events')}</label>
                         <div className="relative group">
                             <input
                                 type="range"
@@ -189,7 +195,7 @@ export default function ROICalculator() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2 text-gray-900 dark:text-white">
-                            Current Card Cost (per 1000)
+                            {t('roi.cardCost')}
                         </label>
                         <div className="relative group">
                             <input
@@ -213,9 +219,9 @@ export default function ROICalculator() {
             </div>
 
             <div className="roi-calculator p-8">
-                <h3 className="text-2xl font-bold mb-2 text-gray-900 dark:text-white">5-Year Cost Comparison</h3>
+                <h3 className="text-2xl font-bold mb-2 text-gray-900 dark:text-white">{t('roi.comparison')}</h3>
                 <p className="text-sm text-gray-600 dark:text-white/80 mb-6">
-                    SmartWave: One card per team member ({currency.symbol}{premiumRate}) lasts 5 years. Traditional cards: Recurring cost based on events.
+                    {t('roi.explain', { price: `${currency.symbol}${premiumRate}` })}
                 </p>
                 <div ref={chartRef} className="w-full h-80 mb-6"></div>
 
@@ -224,13 +230,13 @@ export default function ROICalculator() {
                         <div className="text-3xl font-bold text-smart-teal">
                             {currency.symbol}{Math.round(annualSavings).toLocaleString()}
                         </div>
-                        <div className="text-sm text-gray-600 dark:text-white/80">Annual Savings</div>
+                        <div className="text-sm text-gray-600 dark:text-white/80">{t('roi.annualSavings')}</div>
                     </div>
                     <div className="text-center">
                         <div className="text-3xl font-bold text-smart-amber">
                             {treesSaved}
                         </div>
-                        <div className="text-sm text-gray-600 dark:text-white/80">Trees Saved</div>
+                        <div className="text-sm text-gray-600 dark:text-white/80">{t('roi.treesSaved')}</div>
                     </div>
                 </div>
             </div>

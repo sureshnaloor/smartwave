@@ -4,8 +4,11 @@ import { motion } from "framer-motion"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import PricingCards from "@/components/pricing/plans";
 import NfcCards from "@/components/pricing/cards";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function DemoPricing() {
+  const { t } = useLanguage();
+
   return (
     <section className="py-24 bg-gray-50 dark:bg-black/50 relative overflow-hidden">
       <div className="absolute inset-0 bg-grid-pattern opacity-[0.02] dark:opacity-[0.05]" />
@@ -19,10 +22,10 @@ export default function DemoPricing() {
       >
         <div className="text-center mb-12">
           <h2 className="text-4xl lg:text-5xl font-bold mb-6 text-gray-900 dark:text-white">
-            Flexible <span className="text-gradient">Pricing</span>
+            {t('pricing.title1')} <span className="text-gradient">{t('pricing.title2')}</span>
           </h2>
           <p className="text-xl text-gray-600 dark:text-smart-silver/80 max-w-3xl mx-auto">
-            Choose the perfect solution for your digital networking needs.
+            {t('pricing.subtitle')}
           </p>
         </div>
 
@@ -39,13 +42,13 @@ export default function DemoPricing() {
                   value="digital"
                   className="text-lg py-3 rounded-full data-[state=active]:bg-smart-teal data-[state=active]:text-white transition-all duration-300"
                 >
-                  Digital Plans
+                  {t('pricing.tabDigital')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="physical"
                   className="text-lg py-3 rounded-full data-[state=active]:bg-blue-600 data-[state=active]:text-white transition-all duration-300"
                 >
-                  NFC Cards
+                  {t('pricing.tabNfc')}
                 </TabsTrigger>
               </TabsList>
             </div>
