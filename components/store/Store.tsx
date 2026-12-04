@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getStoreItems } from "@/app/_actions/user-preferences"
 import StoreItemCard from "./StoreItemCard"
 import { toast } from "sonner"
+import { LogoMark } from "@/components/Logo"
 
 // Define types for store items
 interface StoreItem {
@@ -44,8 +45,10 @@ export default function Store() {
 
   if (loading) {
     return (
-      <div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      <div className="flex h-64 w-full items-center justify-center" role="status" aria-label="Loading">
+        <div className="animate-pulse">
+          <LogoMark size={48} />
+        </div>
       </div>
     )
   }

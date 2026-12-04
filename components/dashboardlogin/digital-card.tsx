@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { getMobileBackFields, getMobileFrontFields, getMobileCardLayout, formatAddressAtCommas, MOBILE_ADDRESS_MAX_LINES, MOBILE_THEME, type MobileCardFieldId } from "@/lib/mobile-card-layout"
+import { redactProfile } from "@/lib/profile-redaction"
 
 // Standard business card dimensions (3.5 x 2 inches) at 300 DPI for print quality
 const CARD_WIDTH = 1050 // 3.5 inches * 300 DPI
@@ -137,6 +138,8 @@ interface DigitalCardProps {
   maxDisplayWidth?: number
   /** Hide wallet CTAs when shown elsewhere on the page (e.g. public profile). */
   showWalletButtons?: boolean
+  /** Blur email, phone, and other contact details. Name, position, and company stay clear. */
+  sensitiveLocked?: boolean
 }
 
 function MobileFieldIcon({ id, size }: { id: MobileCardFieldId; size: number }) {
@@ -292,7 +295,7 @@ function MobileContactList({
         >
           <MobileFieldIcon id={field.id} size={layout.iconSize} />
           <span
-            className={`min-w-0 ${field.maxLines > 1 ? "break-words whitespace-pre-line" : "truncate"}`}
+            className={`sw-lock min-w-0 ${field.maxLines > 1 ? "break-words whitespace-pre-line" : "truncate"}`}
           >
             {field.value}
           </span>
@@ -386,10 +389,12 @@ function CardContainer({
 }
 
 export default function DigitalCard({
-  user,
+  user: sourceUser,
   maxDisplayWidth = 520,
   showWalletButtons = true,
+  sensitiveLocked = false,
 }: DigitalCardProps) {
+  const user = sensitiveLocked ? redactProfile(sourceUser) : sourceUser
   const { theme: globalTheme } = useTheme()
   const [showFront, setShowFront] = useState(true)
   const [currentTheme, setCurrentTheme] = useState<Theme>('smartwave')
@@ -651,7 +656,18 @@ export default function DigitalCard({
   }
 
   return (
-    <div id="smartwave-digital-card-root" className="space-y-4">
+    <div id="smartwave-digital-card-root" data-card-locked={sensitiveLocked ? "true" : undefined} className="space-y-4">
+      {sensitiveLocked && (
+        <style>{`
+          [data-card-locked="true"] .tracking-tighter,
+          [data-card-locked="true"] .sw-lock {
+            filter: blur(5px);
+            -webkit-user-select: none;
+            user-select: none;
+            pointer-events: none;
+          }
+        `}</style>
+      )}
       <CardContainer maxDisplayWidth={maxDisplayWidth}>
         <div ref={cardContainerRef} className="perspective-1000 w-full h-full bg-white dark:bg-gray-900 rounded-xl">
           <div

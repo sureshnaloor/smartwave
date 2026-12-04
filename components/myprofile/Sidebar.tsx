@@ -7,7 +7,8 @@ import QRCodeGenerator from "@/components/dashboardlogin/qr-code-generator";
 import { Button } from "@/components/ui/button";
 import { hasRequiredProfileFields, REQUIRED_PROFILE_FIELDS_MESSAGE } from "@/lib/profile-completeness";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getMyDigitalAccess } from "@/app/_actions/digital-access";
 import { Link } from "lucide-react";
 import MarketingAssets from "./MarketingAssets";
 
@@ -20,6 +21,19 @@ type Props = {
 export default function MyProfileSidebar({ profile, userEmail: sessionUserEmail }: Props) {
   const [isGeneratingUrl, setIsGeneratingUrl] = useState(false);
   const [initialShortUrl, setInitialShortUrl] = useState(profile?.shorturl);
+  const [sensitiveLocked, setSensitiveLocked] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyDigitalAccess()
+      .then((access) => {
+        if (!cancelled) setSensitiveLocked(Boolean(access?.locked));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isProfileComplete = hasRequiredProfileFields(profile);
 
@@ -61,7 +75,10 @@ export default function MyProfileSidebar({ profile, userEmail: sessionUserEmail 
     <div className="space-y-4">
       <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
         <div className="text-sm font-semibold mb-2 text-gray-900 dark:text-white">Digital Card</div>
-        <DigitalCard user={profile || ({ userEmail: sessionUserEmail, name: sessionUserEmail ?? "" } as ProfileData)} />
+        <DigitalCard
+          user={profile || ({ userEmail: sessionUserEmail, name: sessionUserEmail ?? "" } as ProfileData)}
+          sensitiveLocked={sensitiveLocked}
+        />
       </div>
       <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
         <div className="text-sm font-semibold mb-2 text-gray-900 dark:text-white">Shareable Profile</div>

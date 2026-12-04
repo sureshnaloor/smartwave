@@ -15,10 +15,10 @@ export default function PricingHero() {
         className="container mx-auto px-4"
       >
         <div className="text-center">
-          <h1 className="text-2xl md:text-4xl font-bold mb-6">
+          <h1 className="text-xl md:text-2xl font-semibold mb-3 text-slate-900 dark:text-white">
             {t('pp.heroTitle')}
           </h1>
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-sm text-slate-700 dark:text-slate-300 mb-6 max-w-2xl mx-auto">
             {t('pp.heroSubtitle')}
           </p>
           <div className="flex justify-center gap-4">

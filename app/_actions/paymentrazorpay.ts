@@ -2,6 +2,8 @@
 'use server'
 
 import { connectToDatabase } from '@/lib/mongodb';
+import { itemsGrantDigitalAccess } from '@/lib/profile-redaction';
+import { checkoutBreakdown, checkoutSubtotal, resolveCheckoutCoupon } from '@/lib/checkout-totals';
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
 import { getServerSession } from "next-auth/next";
@@ -45,15 +47,12 @@ export async function createOrder(formData: FormData) {
       throw new Error('Form data is missing');
     }
     const data = JSON.parse(formDataValue.toString());
-    const { cartItems, amount, shippingDetails, orderId } = data;
+    const { cartItems, amount, shippingDetails, orderId, couponCode } = data;
 
     // Validate request data
     if (!cartItems || !amount) {
       return { error: 'Missing required fields' };
     }
-
-    // Calculate amount in smallest currency unit (paise for INR)
-    const amountInPaise = Math.round(amount * 100);
 
     // Connect to database
     const { db } = await connectToDatabase();
@@ -85,6 +84,17 @@ export async function createOrder(formData: FormData) {
       };
     }
 
+    let chargeAmount = amount;
+    let appliedCoupon: string | undefined;
+    if (isCartOrder && Array.isArray(userPref.cart) && userPref.cart.length > 0) {
+      const subtotal = checkoutSubtotal(userPref.cart);
+      const coupon = couponCode ? resolveCheckoutCoupon(String(couponCode)) : null;
+      const currency = userPref.cart.find((item: { currency?: string }) => item.currency)?.currency || "INR";
+      chargeAmount = checkoutBreakdown(subtotal, currency, coupon?.percent || 0).total;
+      appliedCoupon = coupon?.code;
+    }
+    const amountInPaise = Math.round(chargeAmount * 100);
+
     // Create order in Razorpay
     const razorpay = getRazorpayInstance();
     const razorpayOrder = await razorpay.orders.create({
@@ -104,7 +114,8 @@ export async function createOrder(formData: FormData) {
       items: cartItems,
       status: 'created',
       paymentStatus: 'pending',
-      shippingDetails: shippingDetails || null
+      shippingDetails: shippingDetails || null,
+      couponCode: appliedCoupon || null,
     };
 
     // Update userpreferences with razorpay payment info
@@ -219,6 +230,39 @@ export async function verifyPayment(formData: FormData) {
         },
         updateDoc
       );
+
+      if (itemsGrantDigitalAccess(razorpayPayment.items || [])) {
+        const email = String(userPref.email || '').trim().toLowerCase();
+        await db.collection('userpreferences').updateOne(
+          { _id: userPref._id },
+          {
+            $set: {
+              digitalAccess: 'perpetual',
+              digitalAccessGrantedAt: new Date(),
+              updatedAt: new Date(),
+            },
+            $unset: { walletLockedPushAt: '' },
+          }
+        );
+        if (email) {
+          await db.collection('profiles').updateOne(
+            { userEmail: email },
+            { $set: { isPremium: true, updatedAt: new Date() } }
+          );
+          try {
+            const { getProfile } = await import('@/app/_actions/profile');
+            const profile = await getProfile(email);
+            if (profile) {
+              const { updateGoogleWalletObject } = await import('@/lib/wallet/google');
+              const { sendApplePushNotification } = await import('@/lib/wallet/push');
+              await updateGoogleWalletObject(profile).catch(() => {});
+              await sendApplePushNotification(email).catch(() => {});
+            }
+          } catch (walletError) {
+            console.error('Wallet restore after purchase failed:', walletError);
+          }
+        }
+      }
 
       return {
         success: true,

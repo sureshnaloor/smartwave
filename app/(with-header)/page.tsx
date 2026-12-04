@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import { Smartphone, Palette, QrCode, ShieldCheck, BarChart, Leaf } from "lucide-react";
 import DemoHero from '@/components/demo/DemoHero';
 import CardCustomizer from '@/components/demo/CardCustomizer';
@@ -23,6 +24,7 @@ import { useLanguage } from '@/context/LanguageContext';
 
 export default function HomePage() {
   const { t } = useLanguage();
+  const { status } = useSession();
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -50,6 +52,14 @@ export default function HomePage() {
       delete (window as any).contactSales;
     };
   }, []);
+
+  useEffect(() => {
+    if (status !== 'unauthenticated' || window.location.hash !== '#pricing') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   return (
     <div className="min-h-screen">
@@ -370,8 +380,8 @@ export default function HomePage() {
       {/* Sustainability */}
       <Sustainability />
 
-      {/* Pricing */}
-      <DemoPricing />
+      {/* Pricing — visitors who are not signed in */}
+      {status === 'unauthenticated' && <DemoPricing />}
 
       {/* Testimonials */}
       <Testimonials />

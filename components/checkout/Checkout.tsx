@@ -5,37 +5,56 @@ import { useRouter } from 'next/navigation';
 import { createOrder, verifyPayment } from '@/app/_actions/paymentrazorpay';
 import { getUserPreferences } from '@/app/_actions/user-preferences';
 import { toast } from 'sonner';
-import { ArrowLeft } from 'lucide-react';
 import type { ShippingAddress } from '@/app/_actions/user-preferences';
 import { useCart } from "@/context/CartContext";
+import { CheckoutFrame, CHECKOUT_ADDRESS_KEY, CHECKOUT_COUPON_KEY } from "@/components/checkout/CheckoutFrame";
+import { LogoMark } from "@/components/Logo";
+import { checkoutBreakdown, checkoutItemLabel, checkoutSubtotal } from "@/lib/checkout-totals";
+import { useCountry } from "@/context/CountryContext";
 
 interface OrderItem {
   type: string;
   price: number;
   quantity: number;
+  name?: string;
+  productId?: string;
+  color?: string;
 }
 
-export default function Checkout({ cartItems, orderId }: { cartItems: OrderItem[], orderId?: string }) {
+export default function Checkout({
+  cartItems,
+  orderId,
+  initialAddresses = [],
+  initialEmail = "",
+}: {
+  cartItems: OrderItem[];
+  orderId?: string;
+  initialAddresses?: ShippingAddress[];
+  initialEmail?: string;
+}) {
   const [isPhysicalGoods, setIsPhysicalGoods] = useState(false);
-  const [selectedAddress, setSelectedAddress] = useState<ShippingAddress | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<ShippingAddress | null>(
+    () => initialAddresses.find((address) => address.isDefault) || initialAddresses[0] || null
+  );
   const [isLoading, setIsLoading] = useState(false);
-  const [isDataLoading, setIsDataLoading] = useState(true);
-  const [userEmail, setUserEmail] = useState<string>('');
+  const [isDataLoading, setIsDataLoading] = useState(false);
+  const [userEmail, setUserEmail] = useState<string>(initialEmail);
+  const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
   const router = useRouter();
+  const { selectedCountry } = useCountry();
   const { refreshCart } = useCart();
 
   const fetchAddresses = useCallback(async () => {
     try {
-      setIsDataLoading(true);
       const userPrefs = await getUserPreferences();
       if (userPrefs.success) {
-        setUserEmail((userPrefs as { email?: string }).email || '');
+        setUserEmail((userPrefs as { email?: string }).email || initialEmail);
         const addresses = userPrefs.shippingAddresses || [];
 
-        // Auto-select default or first address
         if (addresses.length > 0) {
-          const defaultAddr = addresses.find(a => a.isDefault) || addresses[0];
-          setSelectedAddress(defaultAddr);
+          const storedId = typeof window !== "undefined" ? sessionStorage.getItem(CHECKOUT_ADDRESS_KEY) : null;
+          const stored = storedId ? addresses.find((address) => address.id === storedId) : undefined;
+          setSelectedAddress(stored || addresses.find(a => a.isDefault) || addresses[0]);
         }
 
         return addresses;
@@ -47,7 +66,7 @@ export default function Checkout({ cartItems, orderId }: { cartItems: OrderItem[
       setIsDataLoading(false);
     }
     return [];
-  }, []);
+  }, [initialEmail]);
 
   useEffect(() => {
     // Check for physical items (cards)
@@ -56,7 +75,17 @@ export default function Checkout({ cartItems, orderId }: { cartItems: OrderItem[
     );
     setIsPhysicalGoods(hasPhysicalItems);
 
-    fetchAddresses();
+    void fetchAddresses();
+    router.prefetch(orderId ? "/orders" : "/checkout/review?source=cart");
+    const storedCoupon = sessionStorage.getItem(CHECKOUT_COUPON_KEY);
+    if (storedCoupon) {
+      try {
+        const parsed = JSON.parse(storedCoupon) as { code?: string; percent?: number };
+        if (parsed.code && parsed.percent) setCoupon({ code: parsed.code, percent: parsed.percent });
+      } catch {
+        sessionStorage.removeItem(CHECKOUT_COUPON_KEY);
+      }
+    }
   }, [cartItems, fetchAddresses]);
 
   const handlePayment = async () => {
@@ -69,15 +98,17 @@ export default function Checkout({ cartItems, orderId }: { cartItems: OrderItem[
     try {
       setIsLoading(true);
 
-      const totalAmount = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+      const subtotal = checkoutSubtotal(cartItems);
+      const totals = checkoutBreakdown(subtotal, selectedCountry.currency, coupon?.percent || 0);
 
       const formData = new FormData();
       formData.append('data', JSON.stringify({
         cartItems,
-        amount: totalAmount,
+        amount: totals.total,
         shippingDetails: isPhysicalGoods ? selectedAddress : null,
         email: userEmail,
-        orderId // Pass the orderId to createOrder
+        orderId,
+        couponCode: coupon?.code,
       }));
 
       const response = await createOrder(formData);
@@ -91,7 +122,7 @@ export default function Checkout({ cartItems, orderId }: { cartItems: OrderItem[
         amount: response.amount,
         currency: response.currency,
         name: 'Smartwave',
-        description: `Order ${response.id}`,
+        description: cartItems.map((item) => checkoutItemLabel(item)).join(", "),
         order_id: response.id,
         handler: async function (response: {
           razorpay_payment_id: string;
@@ -150,108 +181,64 @@ export default function Checkout({ cartItems, orderId }: { cartItems: OrderItem[
   };
 
   const handleBack = () => {
-    router.push('/checkout/address?source=cart');
+    router.push(orderId ? '/orders' : '/checkout/review?source=cart');
   };
 
   if (isDataLoading) {
     return (
-      <div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-smart-teal"></div>
+      <div className="flex h-64 w-full items-center justify-center" role="status" aria-label="Loading">
+        <div className="animate-pulse">
+          <LogoMark size={48} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
-      <div className="mb-6">
-        <button
-          onClick={handleBack}
-          className="flex items-center gap-2 text-gray-600 hover:text-smart-teal transition-colors mb-4"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Address</span>
-        </button>
-        <div className="flex items-center gap-2 mb-2">
-          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-smart-teal text-white text-sm font-bold">3</span>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Secure Payment</h1>
-        </div>
-        <p className="text-gray-600 dark:text-gray-400 text-sm">
-          Review your order and complete the payment
-        </p>
-      </div>
-
-      <div className="mb-10 bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-gray-100 dark:border-white/5 shadow-2xl shadow-gray-200/50 dark:shadow-none relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-smart-teal/5 blur-3xl -mr-16 -mt-16 rounded-full" />
-
-        <h2 className="text-xl font-bold mb-6 text-gray-900 dark:text-white">
-          Order Summary
-        </h2>
-
-        <div className="space-y-4">
-          {cartItems.map((item, index) => (
-            <div key={index} className="flex justify-between items-center group">
-              <div className="flex flex-col">
-                <span className="font-bold text-gray-800 dark:text-gray-200 group-hover:text-smart-teal transition-colors tracking-tight italic">{item.type}</span>
-                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">Quantity: {item.quantity}</span>
-              </div>
-              <span className="font-extrabold text-gray-900 dark:text-gray-100 tabular-nums">₹{item.price * item.quantity}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="border-t border-dashed border-gray-200 dark:border-white/10 pt-6 mt-8">
-          <div className="flex justify-between items-end">
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">Total Payable</span>
-              <span className="text-xs text-gray-400">Including all taxes</span>
-            </div>
-            <span className="text-3xl font-black text-smart-teal tracking-tighter tabular-nums">
-              ₹{cartItems.reduce((total, item) => total + (item.price * item.quantity), 0)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {isPhysicalGoods && selectedAddress && (
-        <div className="mb-8 bg-white dark:bg-zinc-900 p-6 rounded-2xl border border-gray-100 dark:border-white/5">
-          <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">
-            Shipping Address
-          </h2>
-          <div className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
-            <p className="font-semibold text-gray-900 dark:text-white">{selectedAddress.fullName}</p>
-            <p>{selectedAddress.addressLine1}</p>
-            {selectedAddress.addressLine2 && <p>{selectedAddress.addressLine2}</p>}
-            <p>{selectedAddress.city}, {selectedAddress.state} {selectedAddress.postalCode}</p>
-            <p>{selectedAddress.country}</p>
-            <p className="mt-2">Mobile: {selectedAddress.mobileNumber}</p>
-          </div>
+    <CheckoutFrame
+      step="payment"
+      items={cartItems}
+      discountPercent={coupon?.percent || 0}
+      couponCode={coupon?.code}
+      title="Payment"
+      footer={
+        <>
+          <button type="button" onClick={handleBack} className="h-9 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 dark:border-white/15 dark:bg-transparent dark:text-slate-200">
+            Back
+          </button>
           <button
-            onClick={handleBack}
-            className="mt-4 text-sm text-smart-teal hover:text-smart-teal/80 font-semibold"
+            type="button"
+            onClick={handlePayment}
+            disabled={isLoading || !selectedAddress}
+            className="checkout-next h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
-            Change Address
+            {isLoading ? "Opening payment" : "Pay now"}
+          </button>
+        </>
+      }
+    >
+      <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
+        Confirm the delivery details, then pay. The amount in the summary is what will be charged.
+      </p>
+      {selectedAddress && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-white/10 dark:bg-white/5">
+          <p className="text-xs text-slate-500 dark:text-slate-400">{isPhysicalGoods ? "Shipping address" : "Billing details"}</p>
+          <p className="mt-1 font-medium text-slate-900 dark:text-white">{selectedAddress.fullName}</p>
+          <p className="mt-1 text-slate-600 dark:text-slate-300">
+            {selectedAddress.addressLine1}
+            {selectedAddress.addressLine2 ? `, ${selectedAddress.addressLine2}` : ""}
+            <br />
+            {selectedAddress.city}, {selectedAddress.state} {selectedAddress.postalCode}
+            <br />
+            {selectedAddress.country}
+            <br />
+            {selectedAddress.mobileNumber}
+          </p>
+          <button type="button" onClick={() => router.push("/checkout/address?source=cart")} className="mt-3 text-xs font-medium text-blue-700 dark:text-blue-300">
+            Change address
           </button>
         </div>
       )}
-
-      <button
-        onClick={handlePayment}
-        disabled={isLoading || (isPhysicalGoods && !selectedAddress)}
-        className="w-full bg-smart-teal hover:bg-smart-teal/90 text-white py-4.5 rounded-2xl font-black text-xl shadow-xl shadow-smart-teal/20 transition-all duration-300 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed transform hover:scale-[1.01] active:scale-[0.99] uppercase tracking-tighter"
-      >
-        {isLoading ? (
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-6 h-6 border-3 border-white/20 border-t-white rounded-full animate-spin" />
-            <span>Securing Payment...</span>
-          </div>
-        ) : (
-          `Secure Checkout • ₹${cartItems.reduce((total, item) => total + (item.price * item.quantity), 0)}`
-        )}
-      </button>
-
-      <p className="text-center text-xs text-gray-400 mt-4">
-        Secure payments powered by Razorpay. All transactions are encrypted.
-      </p>
-    </div>
+    </CheckoutFrame>
   );
 }

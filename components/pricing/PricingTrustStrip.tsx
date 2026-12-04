@@ -17,7 +17,7 @@ export default function PricingTrustStrip() {
 
   return (
     <div className="container mx-auto px-4 py-10">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
         {items.map((item, i) => (
           <motion.div
             key={item.titleKey}
@@ -25,13 +25,13 @@ export default function PricingTrustStrip() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: i * 0.08 }}
             viewport={{ once: true }}
-            className="sw-card p-6 flex flex-col items-start gap-3"
+            className="sw-card p-4 flex flex-col items-start gap-2"
           >
-            <div className="w-11 h-11 rounded-xl bg-smart-teal/10 flex items-center justify-center">
-              <item.icon className="w-5 h-5 text-smart-teal" />
+            <div className="w-8 h-8 rounded-lg bg-smart-teal/15 flex items-center justify-center">
+              <item.icon className="w-4 h-4 text-smart-teal" />
             </div>
-            <h3 className="font-semibold text-lg">{t(item.titleKey)}</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{t(item.descKey)}</p>
+            <h3 className="text-sm font-semibold tracking-tight text-white">{t(item.titleKey)}</h3>
+            <p className="text-xs leading-snug text-slate-200">{t(item.descKey)}</p>
           </motion.div>
         ))}
       </div>

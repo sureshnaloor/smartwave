@@ -12,6 +12,7 @@ import { useCountry } from '@/context/CountryContext'
 import { currencyConfig } from '@/lib/currencyConfig'
 import Image from "next/image"
 import { format } from "date-fns"
+import { LogoMark } from "@/components/Logo"
 
 interface OrderItem {
   productId: string
@@ -34,10 +35,13 @@ interface Order {
   shippingAddress?: {
     fullName?: string
     address?: string
+    addressLine1?: string
+    addressLine2?: string
     city?: string
     state?: string
     postalCode?: string
     country?: string
+    mobileNumber?: string
   }
 }
 
@@ -98,6 +102,21 @@ export default function OrderItems() {
     }
   }
 
+  const trackSteps: { key: Order["status"]; label: string }[] = [
+    { key: "address_added", label: "Address" },
+    { key: "payment_made", label: "Paid" },
+    { key: "processing", label: "Processing" },
+    { key: "in_transit", label: "In transit" },
+    { key: "delivered", label: "Delivered" },
+  ]
+
+  const trackIndex = (status: string) => {
+    if (status === "payment_completed" || status === "completed") return 1
+    if (status === "shipped") return 3
+    const index = trackSteps.findIndex((step) => step.key === status)
+    return index < 0 ? 0 : index
+  }
+
   // Update the status display text
   const getStatusText = (status: Order["status"]) => {
     switch (status) {
@@ -118,8 +137,10 @@ export default function OrderItems() {
   
   if (loading) {
     return (
-      <div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      <div className="flex h-64 w-full items-center justify-center" role="status" aria-label="Loading">
+        <div className="animate-pulse">
+          <LogoMark size={48} />
+        </div>
       </div>
     )
   }
@@ -130,11 +151,8 @@ export default function OrderItems() {
         <CardContent className="pt-6">
           <div className="flex flex-col items-center justify-center py-12">
             <PackageCheck className="h-16 w-16 text-gray-300 mb-4" />
-            <h3 className="text-xl font-semibold mb-2">No orders yet</h3>
-            <p className="text-gray-500 mb-6">Once you place an order, it will appear here</p>
-            <Button onClick={() => router.push("/store")}>
-              Browse Store
-            </Button>
+            <h3 className="text-base font-medium mb-1 text-slate-900 dark:text-white">No orders yet</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-300">Order details and tracking appear here after you place an order</p>
           </div>
         </CardContent>
       </Card>
@@ -164,11 +182,26 @@ export default function OrderItems() {
           </CardHeader>
           
           <CardContent className="pt-6">
+            <ol className="mb-6 grid grid-cols-5 gap-2">
+              {trackSteps.map((step, index) => {
+                const current = trackIndex(order.status)
+                const reached = index <= current
+                return (
+                  <li key={step.key} className="min-w-0">
+                    <div className={`mb-2 h-1.5 rounded-full ${reached ? "bg-smart-teal" : "bg-gray-200 dark:bg-gray-700"}`} />
+                    <p className={`text-[11px] font-medium leading-tight ${reached ? "text-smart-teal" : "text-gray-400"}`}>
+                      {step.label}
+                    </p>
+                  </li>
+                )
+              })}
+            </ol>
             <div className="flex justify-between items-center mb-4">
               <p className="font-medium">{order.items.length} {order.items.length === 1 ? 'item' : 'items'}</p>
               <Button 
                 variant="ghost" 
                 size="sm" 
+                className="h-8 px-2.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                 onClick={() => toggleOrderDetails(order.id)}
               >
                 {expandedOrders[order.id] ? 'Hide details' : 'Show details'}
@@ -213,6 +246,22 @@ export default function OrderItems() {
                 
                 <hr className="my-4" />
                 
+                {order.shippingAddress && (
+                  <div className="rounded-lg bg-gray-50 dark:bg-white/5 p-3 text-sm text-gray-600 dark:text-gray-300">
+                    <p className="font-medium text-gray-900 dark:text-white mb-1">Shipping address</p>
+                    {order.shippingAddress.fullName && <p>{order.shippingAddress.fullName}</p>}
+                    {(order.shippingAddress.addressLine1 || order.shippingAddress.address) && (
+                      <p>{order.shippingAddress.addressLine1 || order.shippingAddress.address}</p>
+                    )}
+                    {order.shippingAddress.addressLine2 && <p>{order.shippingAddress.addressLine2}</p>}
+                    <p>
+                      {[order.shippingAddress.city, order.shippingAddress.state, order.shippingAddress.postalCode].filter(Boolean).join(", ")}
+                    </p>
+                    {order.shippingAddress.country && <p>{order.shippingAddress.country}</p>}
+                    {order.shippingAddress.mobileNumber && <p>{order.shippingAddress.mobileNumber}</p>}
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Subtotal</span>
@@ -234,10 +283,10 @@ export default function OrderItems() {
           {order.status === "address_added" && (
             <CardFooter>
               <Button 
-                className="w-full"
+                className="h-9 px-4 text-sm font-medium bg-smart-teal hover:bg-smart-teal/90 text-slate-900"
                 onClick={() => router.push(`/payment?orderId=${order.id}`)}
               >
-                Proceed to Payment
+                Continue to payment
               </Button>
             </CardFooter>
           )}

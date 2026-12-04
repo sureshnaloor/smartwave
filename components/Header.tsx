@@ -41,8 +41,7 @@ export default function Header() {
   }, []);
 
   const navLinks = [
-    { name: t('nav.pricing'), href: '/pricing', icon: DollarSign, show: !isCorporateEmployee },
-    { name: t('nav.store'), href: '/store', icon: ShoppingBag, show: isAuthenticated && !isCorporateEmployee },
+    { name: t('nav.pricing'), href: isAuthenticated ? '/profile?section=pricing' : '/#pricing', icon: DollarSign, show: !isCorporateEmployee },
     { name: t('nav.passes'), href: '/passes', icon: Ticket, show: isAuthenticated },
     { name: t('nav.editProfile'), href: '/myprofile', icon: IdCard, show: isAuthenticated },
     { name: t('nav.guideMe'), href: '/guide-me', icon: BookOpen, show: isAuthenticated && !isCorporateEmployee },

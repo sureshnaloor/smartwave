@@ -1,5 +1,4 @@
 import { Metadata } from "next"
-import { Suspense } from "react"
 import AddressStep from "@/components/checkout/AddressStep"
 import { getUserPreferences } from "@/app/_actions/user-preferences"
 import { redirect } from "next/navigation"
@@ -39,7 +38,7 @@ export default async function AddressPage({ searchParams }: PageProps) {
     productId: item.productId,
     name: item.name,
     image: item.image,
-    color: item.color
+    color: typeof item.color === "string" ? item.color : undefined
   }));
 
   // Determine if physical goods or digital
@@ -48,12 +47,12 @@ export default async function AddressPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="container mx-auto py-10">
-      <Suspense fallback={<div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-smart-teal"></div>
-      </div>}>
-        <AddressStep isPhysicalGoods={isPhysicalGoods} />
-      </Suspense>
+    <div className="container mx-auto px-4 py-8">
+      <AddressStep
+        isPhysicalGoods={isPhysicalGoods}
+        items={cartItems}
+        initialAddresses={userPrefs.shippingAddresses || []}
+      />
     </div>
   )
 }

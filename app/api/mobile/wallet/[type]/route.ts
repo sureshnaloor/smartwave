@@ -121,7 +121,7 @@ export async function GET(
         // Force an update to Google's servers before redirecting.
         await updateGoogleWalletObject(profile, passData, host);
 
-        const url = generateGoogleWalletUrl(profile, passData, host);
+        const url = await generateGoogleWalletUrl(profile, passData, host);
         return NextResponse.redirect(url);
       } catch (err) {
         console.error("[Mobile Wallet API] Google Wallet error:", err);

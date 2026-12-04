@@ -132,9 +132,6 @@ export async function saveShippingAddress(address: Omit<ShippingAddress, 'id'>) 
       throw new Error("Database operation not acknowledged");
     }
 
-    revalidatePath("/profile");
-    revalidatePath("/cart");
-    revalidatePath("/payment");
     return { success: true, address: newAddress };
   } catch (error) {
     // console.error("Error saving shipping address:", error);
@@ -188,9 +185,6 @@ export async function updateShippingAddress(addressId: string, addressData: Omit
       return { success: false, error: "No changes made to the address" };
     }
 
-    revalidatePath("/profile");
-    revalidatePath("/cart");
-    revalidatePath("/payment");
     return {
       success: true,
       message: "Address updated successfully"
@@ -214,6 +208,7 @@ export async function getUserPreferences() {
       return {
         success: false,
         error: "User not authenticated",
+        email: "",
         wishlist: [],
         cart: [],
         orders: [],
@@ -232,6 +227,7 @@ export async function getUserPreferences() {
     if (!userPreference) {
       return {
         success: true,
+        email: session.user.email,
         wishlist: [],
         cart: [],
         orders: [],
@@ -241,6 +237,7 @@ export async function getUserPreferences() {
 
     return {
       success: true,
+      email: session.user.email,
       wishlist: userPreference.wishlist || [],
       cart: userPreference.cart || [],
       orders: userPreference.orders || [],
@@ -251,6 +248,7 @@ export async function getUserPreferences() {
     return {
       success: false,
       error: "Failed to get user preferences",
+      email: "",
       wishlist: [],
       cart: [],
       orders: [],
@@ -362,10 +360,6 @@ export async function saveCart(cartItems: CartItem[]) {
     if (!result.acknowledged) {
       throw new Error("Database operation not acknowledged");
     }
-
-    // Revalidate paths that might depend on cart
-    revalidatePath("/profile");
-    revalidatePath("/cart");
 
     return { success: true, cart: cartItems };
   } catch (error) {
@@ -826,14 +820,6 @@ export async function updateUserPreferences(
         return {
           success: false,
           message: "Cannot change country while you have orders being processed"
-        };
-      }
-
-      // Check for items in wishlist
-      if (userPreferences.wishlist?.length > 0) {
-        return {
-          success: false,
-          message: "Please clear your wishlist before changing country"
         };
       }
 

@@ -7,19 +7,21 @@ import {
   Github, Mail, MapPin, Phone,
   ArrowUpRight
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useLanguage } from '@/context/LanguageContext';
 import Logo from '@/components/Logo';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const { t } = useLanguage();
+  const { status } = useSession();
+  const pricingHref = status === 'authenticated' ? '/profile?section=pricing' : '/#pricing';
 
   const footerLinks = [
     {
       title: t('footer.platform'),
       links: [
-        { name: t('footer.link.pricing'), href: '/pricing' },
-        { name: t('footer.link.store'), href: '/store' },
+        { name: t('footer.link.pricing'), href: pricingHref },
         { name: t('footer.link.digitalProfile'), href: '/myprofile' },
         { name: t('footer.link.guideMe'), href: '/guide-me' },
       ]

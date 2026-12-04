@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken";
 import { google } from "googleapis";
 import { ProfileData } from "@/app/_actions/profile";
 import { AdminPass } from "@/lib/admin/pass";
+import { getDigitalAccess } from "@/lib/digital-access";
+import { redactProfile } from "@/lib/profile-redaction";
 
 function getCredentials() {
     const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID;
@@ -29,7 +31,7 @@ function getCredentials() {
     return { issuerId, serviceAccountEmail, privateKey };
 }
 
-function createWalletObject(user: ProfileData, issuerId: string, passData?: AdminPass, baseUrl?: string) {
+async function createWalletObject(user: ProfileData, issuerId: string, passData?: AdminPass, baseUrl?: string) {
     const classId = process.env.GOOGLE_WALLET_CLASS_ID || "SmartWaveGenericClass";
     const appBaseUrl = baseUrl || "https://www.smartwave.name";
 
@@ -57,6 +59,9 @@ function createWalletObject(user: ProfileData, issuerId: string, passData?: Admi
             return url;
         }
     };
+
+    const access = user.userEmail ? await getDigitalAccess(user.userEmail) : { locked: false };
+    const shown = access.locked ? redactProfile(user) : user;
 
     // If it's for an event/access pass, map those fields
     if (passData) {
@@ -97,7 +102,7 @@ function createWalletObject(user: ProfileData, issuerId: string, passData?: Admi
                 { header: "Pass Holder", body: user.name, id: "holder" },
                 { header: "Event Date", body: passData.dateStart ? new Date(passData.dateStart).toLocaleString() : "TBA", id: "date" },
                 { header: "Type", body: passData.type.toUpperCase(), id: "type" },
-                { header: "Email", body: user.userEmail, id: "email" }
+                { header: "Email", body: shown.userEmail, id: "email" }
             ],
             linksModuleData: {
                 uris: [
@@ -151,10 +156,10 @@ function createWalletObject(user: ProfileData, issuerId: string, passData?: Admi
             }
         } : undefined,
         textModulesData: [
-            { header: "Work Phone", body: user.workPhone || "N/A", id: "work_phone" },
-            { header: "Mobile", body: user.mobile || "N/A", id: "mobile" },
-            { header: "Work Email", body: user.workEmail || "N/A", id: "work_email" },
-            { header: "Personal Email", body: user.personalEmail || "N/A", id: "personal_email" }
+            { header: "Work Phone", body: shown.workPhone || "N/A", id: "work_phone" },
+            { header: "Mobile", body: shown.mobile || "N/A", id: "mobile" },
+            { header: "Work Email", body: shown.workEmail || "N/A", id: "work_email" },
+            { header: "Personal Email", body: shown.personalEmail || "N/A", id: "personal_email" }
         ],
         linksModuleData: {
             uris: [
@@ -180,14 +185,14 @@ function createWalletObject(user: ProfileData, issuerId: string, passData?: Admi
     };
 }
 
-export function generateGoogleWalletUrl(user: ProfileData, passData?: AdminPass, host?: string) {
+export async function generateGoogleWalletUrl(user: ProfileData, passData?: AdminPass, host?: string) {
     const { issuerId, serviceAccountEmail, privateKey } = getCredentials();
 
     // Determine the base URL for links and barcodes
     const baseUrl = process.env.MOBILE_GOOGLE_CALLBACK_BASE
         || (host ? `${host.includes('localhost') ? 'http' : 'https'}://${host}` : "https://www.smartwave.name");
 
-    const walletObject = createWalletObject(user, issuerId, passData, baseUrl);
+    const walletObject = await createWalletObject(user, issuerId, passData, baseUrl);
 
     const payload = {
         iss: serviceAccountEmail,
@@ -209,7 +214,7 @@ export async function updateGoogleWalletObject(user: ProfileData, passData?: Adm
         const baseUrl = process.env.MOBILE_GOOGLE_CALLBACK_BASE
             || (host ? `${host.includes('localhost') ? 'http' : 'https'}://${host}` : "https://www.smartwave.name");
 
-        const walletObject = createWalletObject(user, issuerId, passData, baseUrl);
+        const walletObject = await createWalletObject(user, issuerId, passData, baseUrl);
 
         const auth = new google.auth.JWT({
             email: serviceAccountEmail,

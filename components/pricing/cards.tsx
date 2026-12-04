@@ -11,11 +11,13 @@ import Link from "next/link";
 // Add useState import at top
 import { useState } from 'react';
 import { useAuthNavigation } from "@/hooks/useAuthNavigation";
+import { useCheckoutPurchase } from "@/hooks/useCheckoutPurchase";
 import { usePricingRates } from "@/hooks/usePricingRates";
 import { useLanguage } from "@/context/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
 
 interface CardDef {
+  productId: string;
   nameKey: TranslationKey;
   rateKey: ProductType;
   headerColor: string;
@@ -26,30 +28,34 @@ interface CardDef {
 
 const cards: CardDef[] = [
   {
+    productId: 'card_basic',
     nameKey: 'card.c1.name',
     rateKey: "pvc",
     headerColor: "bg-gradient-to-r from-blue-500 to-cyan-500",
     descKey: 'card.c1.desc',
-    featureKeys: ['card.c1.f1', 'card.c1.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profile1y'],
+    featureKeys: ['card.c1.f1', 'card.c1.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profileLifetime'],
     popular: false
   },
   {
+    productId: 'card_color',
     nameKey: 'card.c2.name',
     rateKey: "color",
     headerColor: "bg-gradient-to-r from-orange-400 to-orange-600",
     descKey: 'card.c2.desc',
-    featureKeys: ['card.c2.f1', 'card.c2.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profile1y'],
+    featureKeys: ['card.c2.f1', 'card.c2.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profileLifetime'],
     popular: true
   },
   {
+    productId: 'card_premium',
     nameKey: 'card.c3.name',
     rateKey: "nfc",
     headerColor: "bg-gradient-to-r from-gray-300 to-slate-400",
     descKey: 'card.c3.desc',
-    featureKeys: ['card.c3.f1', 'card.c3.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profile2y'],
+    featureKeys: ['card.c3.f1', 'card.c3.f2', 'cardf.nfcTap', 'cardf.qr', 'cardf.profileLifetime'],
     popular: false
   },
   {
+    productId: 'card_plus',
     nameKey: 'card.c4.name',
     rateKey: "premium",
     headerColor: "bg-gradient-to-r from-yellow-400 to-amber-500",
@@ -66,6 +72,7 @@ const NfcCards = () => {
   const { t } = useLanguage();
   const [selectedCard, setSelectedCard] = useState<number | null>(null);
   const handleNavigation = useAuthNavigation();
+  const buy = useCheckoutPurchase();
 
   const formatPrice = (price: number) => {
     return currency.position === 'before'
@@ -82,8 +89,8 @@ const NfcCards = () => {
   return (
     <div className="container mx-auto px-4">
       <div className="mb-8 text-center">
-        <h2 className="text-3xl font-bold mb-4">{t('card.sectionTitle')}</h2>
-        <p className="text-gray-600 dark:text-gray-400 max-w-3xl mx-auto mb-6">
+        <h2 className="text-xl md:text-2xl font-semibold mb-2 text-slate-900 dark:text-white">{t('card.sectionTitle')}</h2>
+        <p className="text-sm text-slate-700 dark:text-slate-300 max-w-3xl mx-auto mb-5">
           {t('card.sectionSubtitle')}
         </p>
 
@@ -113,21 +120,21 @@ const NfcCards = () => {
             </div>
             <CardHeader>
               {card.popular && <Badge className="absolute top-4 right-4 bg-blue-600">{t('card.bestSeller')}</Badge>}
-              <CardTitle className="text-xl">{t(card.nameKey)}</CardTitle>
+              <CardTitle className="text-base font-semibold text-white">{t(card.nameKey)}</CardTitle>
               <CardDescription className="flex items-baseline mt-2">
-                <span className="text-3xl font-bold text-gray-900 dark:text-white">
+                <span className="text-2xl font-semibold text-white">
                   {formatPrice(getRate(card.rateKey))}
                 </span>
-                <span className="text-gray-500 ml-1 rtl:mr-1 rtl:ml-0">{t('card.perCard')}</span>
+                <span className="text-slate-300 text-xs ml-1 rtl:mr-1 rtl:ml-0">{t('card.perCard')}</span>
               </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-gray-600 dark:text-gray-400 mb-6 text-sm">{t(card.descKey)}</p>
+              <p className="text-slate-200 mb-4 text-xs leading-snug">{t(card.descKey)}</p>
               <ul className="space-y-2">
                 {card.featureKeys.map((featureKey, i) => (
                   <li key={i} className="flex items-start">
                     <CheckCircle className="h-4 w-4 text-blue-600 mr-2 flex-shrink-0 mt-0.5 rtl:ml-2 rtl:mr-0" />
-                    <span className="text-sm text-gray-700 dark:text-gray-300">{t(featureKey)}</span>
+                    <span className="text-xs text-slate-200">{t(featureKey)}</span>
                   </li>
                 ))}
               </ul>
@@ -136,9 +143,14 @@ const NfcCards = () => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleNavigation("/store");
+                  buy({
+                    productId: card.productId,
+                    name: t(card.nameKey),
+                    price: getRate(card.rateKey),
+                    type: 'card',
+                  });
                 }}
-                className={`w-full py-3 ${card.popular ? "sw-btn-premium" : "sw-btn-primary"}`}
+                className={`w-full py-2 text-sm font-medium ${card.popular ? "sw-btn-premium" : "sw-btn-primary"}`}
               >
                 {t('card.orderNow')}
               </button>
@@ -158,7 +170,7 @@ const NfcCards = () => {
         <h3 className="text-xl font-semibold mb-4">{t('card.customTitle')}</h3>
         <button
           onClick={() => handleNavigation("/contact")}
-          className="sw-btn-ghost px-8 py-4"
+          className="sw-btn-ghost px-4 py-2 text-sm font-medium"
         >
           {t('card.customCta')}
         </button>

@@ -7,11 +7,13 @@ import { Input } from "@/components/ui/input"
 import { getUserPreferences, saveCart, saveOrder } from "@/app/_actions/user-preferences"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
-import { ShoppingBag, Trash, Plus, Minus, CheckCircle2 } from "lucide-react"
+import { ShoppingBag, Trash, Plus, Minus } from "lucide-react"
 import Image from "next/image"
 import { useCountry } from '@/context/CountryContext';
 import { currencyConfig } from '@/lib/currencyConfig';
 import { useCart } from '@/context/CartContext';
+import { CheckoutFrame } from '@/components/checkout/CheckoutFrame';
+import { LogoMark } from '@/components/Logo';
 
 interface CartItem {
   productId: string
@@ -21,6 +23,7 @@ interface CartItem {
   quantity: number
   color?: string
   image?: string
+  currency?: string
 }
 
 // CartItem component integrated into CartItems
@@ -117,31 +120,36 @@ function CartItemRow({
   );
 }
 
-export default function CartItems() {
+export default function CartItems({ initialItems }: { initialItems?: CartItem[] }) {
   const router = useRouter()
   const { selectedCountry } = useCountry();
   const { refreshCart } = useCart();
-  const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const [loading, setLoading] = useState(true)
+  const hasInitialItems = initialItems !== undefined
+  const [cartItems, setCartItems] = useState<CartItem[]>(initialItems ?? [])
+  const [loading, setLoading] = useState(!hasInitialItems)
   const [processingQuantity, setProcessingQuantity] = useState<string | null>(null)
   const [processingCheckout, setProcessingCheckout] = useState(false)
 
-  const fetchCart = async () => {
+  const fetchCart = async (showSpinner: boolean) => {
     try {
+      if (showSpinner) setLoading(true)
       const userPrefs = await getUserPreferences()
       if (userPrefs?.cart) {
         setCartItems(userPrefs.cart as CartItem[])
       }
     } catch (error) {
       // console.error("Failed to load cart:", error)
-      toast.error("Failed to load your cart. Please try again.")
+      if (showSpinner) toast.error("Failed to load your cart. Please try again.")
     } finally {
-      setLoading(false)
+      if (showSpinner) setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchCart();
+    if (!hasInitialItems) {
+      void fetchCart(true);
+    }
+    router.prefetch("/checkout/address?source=cart");
   }, []);
 
   const handleUpdateQuantity = async (itemId: string, newQuantity: number) => {
@@ -152,27 +160,25 @@ export default function CartItems() {
         newQuantity = 1
       }
 
-      // Update quantity for specific item
+      const previousCart = cartItems
       const updatedCart = cartItems.map(item =>
         item.productId === itemId ? { ...item, quantity: newQuantity } : item
       )
-
-      // Save to server
-      await saveCart(updatedCart)
-
-      // Update local state
       setCartItems(updatedCart)
-      
-      // Refresh cart context to update header badge
-      await refreshCart()
-      
-      toast.success("Cart updated")
+
+      const result = await saveCart(updatedCart)
+      if (!result.success) {
+        setCartItems(previousCart)
+        throw new Error(result.error || "Failed to update cart")
+      }
+
+      void refreshCart()
     } catch (error) {
       // console.error("Failed to update cart:", error)
       toast.error("Failed to update cart. Please try again.")
 
       // Refresh cart state from server in case of error
-      fetchCart()
+      void fetchCart(false)
     } finally {
       setProcessingQuantity(null)
     }
@@ -182,25 +188,23 @@ export default function CartItems() {
     try {
       setProcessingQuantity(itemId)
 
-      // Create a new array without the item to remove
+      const previousCart = cartItems
       const updatedCart = cartItems.filter(item => item.productId !== itemId)
-
-      // Save to server
-      await saveCart(updatedCart)
-
-      // Update local state
       setCartItems(updatedCart)
-      
-      // Refresh cart context to update header badge
-      await refreshCart()
-      
-      toast.success("Item removed from cart")
+
+      const result = await saveCart(updatedCart)
+      if (!result.success) {
+        setCartItems(previousCart)
+        throw new Error(result.error || "Failed to remove item")
+      }
+
+      void refreshCart()
     } catch (error) {
       // console.error("Failed to remove item:", error)
       toast.error("Failed to remove item. Please try again.")
 
       // Refresh cart state from server in case of error
-      fetchCart()
+      void fetchCart(false)
     } finally {
       setProcessingQuantity(null)
     }
@@ -211,14 +215,6 @@ export default function CartItems() {
     return currencyData.position === 'before'
       ? `${currencyData.symbol}${price.toFixed(2)}`
       : `${price.toFixed(2)} ${currencyData.symbol}`;
-  };
-
-  const calculateTotal = () => {
-    return cartItems.reduce((total, item) => total + item.price * item.quantity, 0)
-  }
-
-  const getFormattedTotal = () => {
-    return formatPrice(calculateTotal());
   };
 
   const isDigitalOnly = cartItems.length > 0 && cartItems.every(item => item.type === 'plan');
@@ -232,12 +228,6 @@ export default function CartItems() {
         return;
       }
 
-      if (selectedCountry.code !== 'IN') {
-        toast.error("Payment gateway is currently available only in India");
-        return;
-      }
-
-      // Navigate to address step
       router.push(`/checkout/address?source=cart`);
     } catch (error) {
       toast.error("Failed to proceed. Please try again.");
@@ -248,8 +238,10 @@ export default function CartItems() {
 
   if (loading) {
     return (
-      <div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      <div className="flex h-64 w-full items-center justify-center" role="status" aria-label="Loading">
+        <div className="animate-pulse">
+          <LogoMark size={48} />
+        </div>
       </div>
     )
   }
@@ -260,11 +252,8 @@ export default function CartItems() {
         <CardContent className="pt-6">
           <div className="flex flex-col items-center justify-center py-12">
             <ShoppingBag className="h-16 w-16 text-gray-300 mb-4" />
-            <h3 className="text-xl font-semibold mb-2">Your cart is empty</h3>
-            <p className="text-gray-500 mb-6">Add items to your cart to proceed to checkout</p>
-            <Button onClick={() => router.push("/store")}>
-              Browse Store
-            </Button>
+            <h3 className="text-base font-medium mb-1 text-slate-900 dark:text-white">Your cart is empty</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-300">Add items to your cart to proceed to checkout</p>
           </div>
         </CardContent>
       </Card>
@@ -272,136 +261,75 @@ export default function CartItems() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Step 1: Cart Review */}
-      <Card className="border-2">
-        <CardHeader>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-smart-teal text-white text-sm font-bold">1</span>
-            <CardTitle className="text-2xl">Review Your Cart</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid gap-4">
-            {cartItems.map((item) => (
-              <div key={item.productId} className="flex items-start gap-4 p-4 border rounded-lg">
-                {item.image && (
-                  <div className="relative h-24 w-24 flex-shrink-0">
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      className="object-cover rounded"
-                    />
-                  </div>
-                )}
-                <div className="flex-grow">
-                  <h3 className="font-semibold text-lg mb-1">{item.name}</h3>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {item.color && (
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                        {item.color}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                      {item.type}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4 mt-3 text-sm">
-                    <div>
-                      <span className="text-gray-500">Quantity:</span>
-                      <span className="ml-2 font-semibold">{item.quantity}</span>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Unit Price:</span>
-                      <span className="ml-2 font-semibold">{formatPrice(item.price)}</span>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Total:</span>
-                      <span className="ml-2 font-bold text-lg">{formatPrice(item.price * item.quantity)}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8 rounded-r-none"
-                      onClick={() => handleUpdateQuantity(item.productId, item.quantity - 1)}
-                      disabled={processingQuantity === item.productId || item.quantity <= 1}
-                    >
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    <Input
-                      type="number"
-                      min="1"
-                      value={item.quantity}
-                      onChange={(e) => handleUpdateQuantity(item.productId, parseInt(e.target.value) || 1)}
-                      className="h-8 w-12 rounded-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      disabled={processingQuantity === item.productId}
-                    />
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8 rounded-l-none"
-                      onClick={() => handleUpdateQuantity(item.productId, item.quantity + 1)}
-                      disabled={processingQuantity === item.productId}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleRemoveItem(item.productId)}
-                    disabled={processingQuantity === item.productId}
-                    className="text-red-600 hover:text-red-700"
-                  >
-                    <Trash className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="border-t pt-4 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Subtotal</span>
-              <span className="font-medium">{getFormattedTotal()}</span>
+    <CheckoutFrame
+      step="product"
+      items={cartItems}
+      title="Your cart"
+      footer={
+        <button
+          type="button"
+          onClick={handleConfirmCart}
+          disabled={processingCheckout || !cartItems.length}
+          className="checkout-next ml-auto h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          {processingCheckout ? "Saving" : "Next"}
+        </button>
+      }
+    >
+      <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">Confirm the quantity and price, then continue to your details.</p>
+      <div className="space-y-3">
+        {cartItems.map((item) => (
+          <div key={item.productId} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/5">
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-medium text-slate-900 dark:text-white">{item.name}</h3>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {item.color ? `${item.color} · ` : ""}
+                {formatPrice(item.price)} each
+              </p>
             </div>
-            {isDigitalOnly && selectedCountry.code === 'IN' && (
-              <div className="text-xs text-green-600">
-                * Early Bird Discount applied on applicable items
-              </div>
-            )}
-            <div className="flex justify-between font-bold text-xl pt-2 border-t">
-              <span>Total</span>
-              <span className="text-smart-teal">{getFormattedTotal()}</span>
+            <div className="flex items-center">
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 rounded-r-none border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
+                onClick={() => handleUpdateQuantity(item.productId, item.quantity - 1)}
+                disabled={processingQuantity === item.productId || item.quantity <= 1}
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </Button>
+              <Input
+                type="number"
+                min="1"
+                value={item.quantity}
+                onChange={(e) => handleUpdateQuantity(item.productId, parseInt(e.target.value) || 1)}
+                className="h-8 w-12 rounded-none border-slate-300 bg-white text-center text-sm text-slate-900 dark:border-white/15 dark:bg-transparent dark:text-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                disabled={processingQuantity === item.productId}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 rounded-l-none border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-white/15 dark:bg-transparent dark:text-white dark:hover:bg-white/10"
+                onClick={() => handleUpdateQuantity(item.productId, item.quantity + 1)}
+                disabled={processingQuantity === item.productId}
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </Button>
             </div>
+            <button
+              type="button"
+              onClick={() => handleRemoveItem(item.productId)}
+              disabled={processingQuantity === item.productId}
+              className="text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-300"
+              aria-label="Remove item"
+            >
+              <Trash className="h-4 w-4" />
+            </button>
           </div>
-        </CardContent>
-        <CardFooter>
-          <Button
-            className="w-full bg-smart-teal hover:bg-smart-teal/90 text-white"
-            onClick={handleConfirmCart}
-            disabled={processingCheckout || !cartItems.length}
-            size="lg"
-          >
-            {processingCheckout ? (
-              <span className="flex items-center">
-                <span className="animate-spin h-4 w-4 mr-2 border-2 border-b-transparent rounded-full"></span>
-                Processing...
-              </span>
-            ) : (
-              <span className="flex items-center">
-                <CheckCircle2 className="mr-2 h-5 w-5" />
-                Confirm & Continue
-              </span>
-            )}
-          </Button>
-        </CardFooter>
-      </Card>
-    </div>
+        ))}
+      </div>
+      {isDigitalOnly && selectedCountry.code === "IN" && (
+        <p className="mt-3 text-xs text-emerald-700 dark:text-emerald-300">Early bird pricing is included on applicable digital plans.</p>
+      )}
+    </CheckoutFrame>
   )
 }

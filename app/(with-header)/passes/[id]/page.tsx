@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { LogoMark } from "@/components/Logo";
 import { getProfile, ProfileData } from "@/app/_actions/profile";
 import {
     Dialog,
@@ -197,8 +198,10 @@ export default function PassDetailPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center">
-                <div className="w-12 h-12 border-4 border-smart-teal border-t-transparent rounded-full animate-spin"></div>
+            <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading">
+                <div className="animate-pulse">
+                    <LogoMark size={56} />
+                </div>
             </div>
         );
     }
@@ -253,10 +256,10 @@ export default function PassDetailPage() {
                         <div className="absolute bottom-0 left-0 w-64 h-64 bg-smart-amber/10 rounded-full blur-[80px] translate-y-1/2 -translate-x-1/2"></div>
 
                         <div className="relative z-10 flex flex-col items-center">
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-md border border-black/5 dark:border-white/10 text-[10px] sm:text-xs font-black tracking-widest text-smart-charcoal dark:text-white uppercase mb-8 shadow-sm">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 dark:bg-white/10 border border-black/5 dark:border-white/10 text-xs font-medium text-slate-800 dark:text-white capitalize mb-4">
                                 <Ticket className="w-3.5 h-3.5 text-smart-teal" /> {pass.type} Pass
                             </div>
-                            <h1 className="text-4xl md:text-7xl font-black text-smart-charcoal dark:text-white mb-6 uppercase tracking-tight leading-none">
+                            <h1 className="text-2xl md:text-3xl font-semibold text-slate-900 dark:text-white mb-3 tracking-tight leading-tight">
                                 {pass.name}
                             </h1>
                             {pass.status === "draft" && (
@@ -273,10 +276,10 @@ export default function PassDetailPage() {
                             <div className="p-8 rounded-[2rem] bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/5 space-y-4">
                                 <div className="flex items-center gap-3 text-smart-teal">
                                     <CalendarCheck className="w-6 h-6" />
-                                    <h3 className="font-black uppercase tracking-widest text-sm">Date & Time</h3>
+                                    <h3 className="text-sm font-medium">Date and time</h3>
                                 </div>
                                 <div>
-                                    <p className="text-xl font-bold text-gray-900 dark:text-white">{formattedDate}</p>
+                                    <p className="text-base font-medium text-slate-900 dark:text-white">{formattedDate}</p>
                                     <p className="text-gray-500 font-medium">Starts at {formattedTime}</p>
                                 </div>
                             </div>
@@ -284,10 +287,10 @@ export default function PassDetailPage() {
                             <div className="p-8 rounded-[2rem] bg-gray-50 dark:bg-white/[0.03] border border-gray-100 dark:border-white/5 space-y-4">
                                 <div className="flex items-center gap-3 text-smart-amber">
                                     <MapPin className="w-6 h-6" />
-                                    <h3 className="font-black uppercase tracking-widest text-sm">Location</h3>
+                                    <h3 className="text-sm font-medium">Location</h3>
                                 </div>
                                 <div>
-                                    <p className="text-xl font-bold text-gray-900 dark:text-white">{pass.location?.name || "Location TBA"}</p>
+                                    <p className="text-base font-medium text-slate-900 dark:text-white">{pass.location?.name || "Location TBA"}</p>
                                     {pass.location?.address && (
                                         <p className="text-sm text-gray-600 dark:text-smart-silver/80 mt-2">
                                             📍 {pass.location.address}
@@ -399,8 +402,8 @@ export default function PassDetailPage() {
                         </Dialog>
 
                         <div className="space-y-6">
-                            <h2 className="text-2xl font-black uppercase tracking-tight text-gray-900 dark:text-white">About this pass</h2>
-                            <p className="text-lg md:text-xl text-gray-600 dark:text-smart-silver/80 leading-relaxed max-w-3xl">
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">About this pass</h2>
+                            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-3xl">
                                 {pass.description || "No detailed description available for this pass. Please check back later for more information."}
                             </p>
                         </div>
@@ -420,12 +423,12 @@ export default function PassDetailPage() {
                                     </div>
                                     <div className="space-y-4 mb-6">
                                         <Link href={`/admin/passes/${pass._id}/edit`} className="block w-full">
-                                            <Button className="w-full bg-smart-teal hover:bg-smart-teal/80 text-smart-charcoal h-14 rounded-2xl font-black text-lg shadow-xl shadow-smart-teal/10">
+                                            <Button className="w-full bg-smart-teal hover:bg-smart-teal/90 text-slate-900 h-9 text-sm font-medium">
                                                 <Zap className="w-5 h-5 mr-3" /> Edit Pass Settings
                                             </Button>
                                         </Link>
                                         <Link href="/admin/passes/memberships" className="block w-full">
-                                            <Button variant="outline" className="w-full border-2 border-smart-amber text-smart-amber hover:bg-smart-amber/5 h-14 rounded-2xl font-black text-lg shadow-xl">
+                                            <Button variant="outline" className="w-full border border-smart-amber text-smart-amber hover:bg-smart-amber/5 h-9 text-sm font-medium">
                                                 <Users className="w-5 h-5 mr-3" /> Manage Membership Requests
                                             </Button>
                                         </Link>
@@ -445,13 +448,13 @@ export default function PassDetailPage() {
                                     // Not a member and not the owner - show join button
                                     <>
                                         <div className="space-y-2">
-                                            <h3 className="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">Join This Pass</h3>
+                                            <h3 className="text-base font-semibold text-slate-900 dark:text-white">Join this pass</h3>
                                             <p className="text-sm text-gray-500 font-medium">Request access to this pass. Admin approval required.</p>
                                         </div>
                                         <Button
                                             onClick={handleJoinPass}
                                             disabled={joiningPass}
-                                            className="w-full bg-smart-teal hover:bg-smart-teal/80 text-smart-charcoal h-16 rounded-2xl font-black text-lg shadow-lg"
+                                            className="w-full bg-smart-teal hover:bg-smart-teal/90 text-slate-900 h-9 text-sm font-medium"
                                         >
                                             {joiningPass ? "Joining..." : "Request to Join"}
                                         </Button>
@@ -526,7 +529,7 @@ export default function PassDetailPage() {
                                             <Button
                                                 onClick={() => handleWalletClick(`/api/wallet/apple?passId=${pass._id}`)}
                                                 disabled={pass.status === 'draft'}
-                                                className="w-full bg-black text-white hover:bg-zinc-900 dark:bg-white dark:text-black dark:hover:bg-zinc-200 h-16 rounded-2xl font-black text-lg shadow-lg group overflow-hidden relative"
+                                                className="w-full bg-black text-white hover:bg-zinc-900 dark:bg-white dark:text-black dark:hover:bg-zinc-200 h-9 text-sm font-medium"
                                             >
                                                 <div className="absolute inset-0 bg-smart-teal/0 group-hover:bg-smart-teal/10 transition-colors"></div>
                                                 <span className="relative z-10 flex items-center justify-center gap-3">
@@ -539,7 +542,7 @@ export default function PassDetailPage() {
                                             <Button
                                                 onClick={() => handleWalletClick(`/api/wallet/google?passId=${pass._id}`)}
                                                 disabled={pass.status === 'draft'}
-                                                className="w-full bg-white text-black border-2 border-gray-200 hover:bg-gray-50 h-16 rounded-2xl font-black text-lg shadow-lg group dark:bg-black dark:text-white dark:border-white/10 dark:hover:bg-white/5"
+                                                className="w-full bg-white text-slate-900 border border-slate-200 hover:bg-slate-50 h-9 text-sm font-medium dark:bg-black dark:text-white dark:border-white/10"
                                             >
                                                 <span className="flex items-center justify-center gap-3">
                                                     <Globe className="w-5 h-5 text-smart-teal" /> Add to Google Pay

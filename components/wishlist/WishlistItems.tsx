@@ -11,6 +11,7 @@ import Image from "next/image"
 import { useCountry } from '@/context/CountryContext';
 import { currencyConfig } from '@/lib/currencyConfig';
 import { useCart } from '@/context/CartContext';
+import { LogoMark } from '@/components/Logo';
 
 interface WishlistItem {
   productId: string
@@ -231,8 +232,10 @@ export default function WishlistItems() {
 
   if (loading) {
     return (
-      <div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+      <div className="flex h-64 w-full items-center justify-center" role="status" aria-label="Loading">
+        <div className="animate-pulse">
+          <LogoMark size={48} />
+        </div>
       </div>
     )
   }
@@ -244,10 +247,7 @@ export default function WishlistItems() {
           <div className="flex flex-col items-center justify-center py-12">
             <Heart className="h-16 w-16 text-gray-300 mb-4" />
             <h3 className="text-xl font-semibold mb-2">Your wishlist is empty</h3>
-            <p className="text-gray-500 mb-6">Add items to your wishlist to save them for later</p>
-            <Button onClick={() => router.push("/store")}>
-              Browse Store
-            </Button>
+            <p className="text-gray-500">Add items to your wishlist to save them for later</p>
           </div>
         </CardContent>
       </Card>

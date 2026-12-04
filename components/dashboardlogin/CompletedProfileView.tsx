@@ -13,9 +13,12 @@ import QRCodeGenerator from "./qr-code-generator"
 import CalendarIntegration from "./calendar-integration"
 import PaymentOptions from "./payment-options"
 import { getProfile, ProfileData } from '@/app/_actions/profile';
+import { getMyDigitalAccess } from '@/app/_actions/digital-access';
+import { redactProfile } from '@/lib/profile-redaction';
 import IncompleteProfileView from './IncompleteProfileView';
 import VCardEditor from "./vcard-editor"
 import DigitalProfile from "./digital-profile"
+import { LogoMark } from "@/components/Logo"
 
 // Add this import at the top with other imports
 import { toast } from "sonner"
@@ -32,9 +35,23 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const [sensitiveLocked, setSensitiveLocked] = useState(false);
 
   // Use email from props or session
   const userEmail = propUserEmail || session?.user?.email;
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyDigitalAccess()
+      .then((access) => {
+        if (!cancelled) setSensitiveLocked(Boolean(access?.locked));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -73,7 +90,7 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
     return () => {
       isMounted = false;
     };
-  }, [userEmail]);
+  }, [userEmail, retryCount]);
 
   const handleProfileUpdate = async (updatedData: ProfileData) => {
     try {
@@ -119,7 +136,7 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
                   This is how your digital business card looks. You can share it with anyone using the QR code or download
                   options.
                 </p>
-                <DigitalCard user={profileData} />
+                <DigitalCard user={profileData} sensitiveLocked={sensitiveLocked} />
               </div>
               <div className="bg-white p-4 md:p-6 rounded-lg shadow-sm">
                 <h3 className="text-lg md:text-2xl font-semibold mb-2 md:mb-4 text-red-500">Share Your Card</h3>
@@ -142,7 +159,7 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
                   This QR code links directly to your digital profile. When scanned, it will open your complete SmartWave
                   profile.
                 </p>
-                <QRCodeGenerator user={profileData} />
+                <QRCodeGenerator user={sensitiveLocked ? redactProfile(profileData) : profileData} />
               </div>
             </div>
           </TabsContent>
@@ -191,19 +208,20 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
                       }
 
                       // Generate vCard data with photo and logo
+                      const shareProfile = sensitiveLocked ? redactProfile(profileData) : profileData;
                       const vCardData = [
                         'BEGIN:VCARD',
                         'VERSION:3.0',
-                        `FN:${profileData.name}`,
-                        `N:${profileData.lastName || ''};${profileData.firstName || ''};${profileData.middleName || ''};;`,
-                        `TITLE:${profileData.title || ''}`,
-                        `ORG:${profileData.company || ''}`,
-                        `EMAIL;type=WORK:${profileData.workEmail || ''}`,
-                        `EMAIL;type=HOME:${profileData.personalEmail || ''}`,
-                        `TEL;type=WORK:${profileData.workPhone || ''}`,
-                        `TEL;type=CELL:${profileData.mobile || ''}`,
-                        `ADR;type=WORK:;;${profileData.workStreet || ''};${profileData.workCity || ''};${profileData.workState || ''};${profileData.workZipcode || ''};${profileData.workCountry || ''}`,
-                        profileData.website ? `URL:${profileData.website}` : '',
+                        `FN:${shareProfile.name}`,
+                        `N:${shareProfile.lastName || ''};${shareProfile.firstName || ''};${shareProfile.middleName || ''};;`,
+                        `TITLE:${shareProfile.title || ''}`,
+                        `ORG:${shareProfile.company || ''}`,
+                        `EMAIL;type=WORK:${shareProfile.workEmail || ''}`,
+                        `EMAIL;type=HOME:${shareProfile.personalEmail || ''}`,
+                        `TEL;type=WORK:${shareProfile.workPhone || ''}`,
+                        `TEL;type=CELL:${shareProfile.mobile || ''}`,
+                        `ADR;type=WORK:;;${shareProfile.workStreet || ''};${shareProfile.workCity || ''};${shareProfile.workState || ''};${shareProfile.workZipcode || ''};${shareProfile.workCountry || ''}`,
+                        shareProfile.website ? `URL:${shareProfile.website}` : '',
                         photoBase64 ? `PHOTO;ENCODING=b;TYPE=JPEG:${photoBase64.split(',')[1]}` : '',
                         logoBase64 ? `LOGO;ENCODING=b;TYPE=JPEG:${logoBase64.split(',')[1]}` : '',
                         'END:VCARD'
@@ -240,7 +258,7 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
           </TabsContent>
 
           <TabsContent value="digital-profile" className="mt-4 md:mt-6">
-            <DigitalProfile user={profileData} onUpdate={handleProfileUpdate} />
+            <DigitalProfile user={profileData} onUpdate={handleProfileUpdate} sensitiveLocked={sensitiveLocked} />
           </TabsContent>
 
           <TabsContent value="premium" className="mt-4 md:mt-6">
@@ -285,7 +303,7 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
         <div className="text-center">
           <p className="text-red-600 mb-4">Please sign in to view your profile</p>
           <Button
-            onClick={() => window.location.href = '/auth/signin'}
+            onClick={() => router.push('/auth/signin')}
             className="bg-blue-600 hover:bg-blue-700 text-white"
           >
             Sign In
@@ -301,7 +319,7 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
         <div className="text-center">
           <p className="text-red-600 mb-4">{error}</p>
           <Button
-            onClick={() => window.location.reload()}
+            onClick={() => setRetryCount((count) => count + 1)}
             className="bg-blue-600 hover:bg-blue-700 text-white"
           >
             Try Again
@@ -315,7 +333,9 @@ export default function CompletedProfileView({ userEmail: propUserEmail, onEditM
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="mb-4 flex justify-center animate-pulse">
+            <LogoMark size={48} />
+          </div>
           <p className="text-gray-600">Loading your profile...</p>
         </div>
       </div>

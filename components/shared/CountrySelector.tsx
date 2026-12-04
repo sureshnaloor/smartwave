@@ -30,11 +30,6 @@ export default function CountrySelector() {
         return
       }
 
-      if (userPrefs.wishlist?.length > 0) {
-        toast.error("Please clear your wishlist before changing country")
-        return
-      }
-
       if (userPrefs.cart?.length > 0) {
         toast.error("Please clear your cart before changing country")
         return

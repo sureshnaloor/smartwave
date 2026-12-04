@@ -1,7 +1,6 @@
 
 "use client"
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle } from "lucide-react";
@@ -9,6 +8,7 @@ import { useCountry } from "@/context/CountryContext";
 import { currencyConfig, ProductType } from "@/lib/currencyConfig";
 import { useState } from 'react';
 import { useAuthNavigation } from "@/hooks/useAuthNavigation";
+import { useCheckoutPurchase } from "@/hooks/useCheckoutPurchase";
 import { usePricingRates } from "@/hooks/usePricingRates";
 import { useLanguage } from "@/context/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n/translations";
@@ -20,8 +20,10 @@ interface PlanDef {
   nameKey: TranslationKey;
   subtitleKey: TranslationKey;
   employeeCount?: number;
-  tiers?: { employees: number; annualKey: ProductType; fiveYearKey: ProductType }[];
-  pricingKeys?: { perpetual?: ProductType; annual?: ProductType; fiveYear?: ProductType };
+  tiers?: { employees: number; perpetualKey: ProductType }[];
+  pricingKeys?: { perpetual: ProductType };
+  /** 5-year rate keys are stored per year; lifetime price is that rate × 5. */
+  lifetimeMultiplier?: number;
   trialKey?: TranslationKey;
   discountKey?: TranslationKey;
   isCustom?: boolean;
@@ -38,7 +40,9 @@ const PricingCards = () => {
   const pricingTable = usePricingRates();
   const { t } = useLanguage();
   const [selectedPlan, setSelectedPlan] = useState<number | null>(null);
+  const [growthTier, setGrowthTier] = useState(0);
   const handleNavigation = useAuthNavigation();
+  const buy = useCheckoutPurchase();
 
   const formatPrice = (price: number) => {
     return currency.position === 'before'
@@ -73,10 +77,6 @@ const PricingCards = () => {
     'pf.support'
   ];
 
-  // Logic:
-  // Old Monthly -> New Annual (1 Year Plan)
-  // Old Annual -> New 5 Years (5 Year Plan)
-
   const plans: PlanDef[] = [
     {
       id: 'individual',
@@ -84,7 +84,6 @@ const PricingCards = () => {
       subtitleKey: 'plans.individualSub',
       pricingKeys: {
         perpetual: 'plan_individual_perpetual',
-        annual: 'plan_individual_annual'
       },
       trialKey: 'plans.trial',
       featureKeys: individualFeatures,
@@ -99,13 +98,12 @@ const PricingCards = () => {
       subtitleKey: 'plans.starterSub',
       employeeCount: 10,
       pricingKeys: {
-        annual: 'plan_starter_annual',
-        fiveYear: 'plan_starter_5y'
+        perpetual: 'plan_starter_5y',
       },
-      discountKey: 'plans.discount5y',
+      lifetimeMultiplier: 5,
       featureKeys: enterpriseFeatures,
       ctaKey: 'plans.ctaBuy',
-      ctaLink: "/cart",
+      ctaLink: "/contact-us",
       ctaClass: "sw-btn-primary",
       popular: false
     },
@@ -114,13 +112,13 @@ const PricingCards = () => {
       nameKey: 'plans.growth',
       subtitleKey: 'plans.growthSub',
       tiers: [
-        { employees: 25, annualKey: 'plan_growth_annual', fiveYearKey: 'plan_growth_5y' },
-        { employees: 100, annualKey: 'plan_growth_100_annual', fiveYearKey: 'plan_growth_100_5y' }
+        { employees: 25, perpetualKey: 'plan_growth_5y' },
+        { employees: 100, perpetualKey: 'plan_growth_100_5y' }
       ],
-      discountKey: 'plans.discount5y',
+      lifetimeMultiplier: 5,
       featureKeys: enterpriseFeatures,
       ctaKey: 'plans.ctaBuy',
-      ctaLink: "/cart",
+      ctaLink: "/contact-us",
       ctaClass: "sw-btn-premium",
       popular: true
     },
@@ -139,9 +137,9 @@ const PricingCards = () => {
 
   return (
     <div className="container mx-auto px-4">
-      <div className="text-center mb-12">
-        <h2 className="text-4xl font-bold mb-4">{t('plans.sectionTitle')}</h2>
-        <p className="text-xl text-gray-600 dark:text-gray-400">{t('plans.sectionSubtitle')}</p>
+      <div className="text-center mb-8">
+        <h2 className="text-xl md:text-2xl font-semibold mb-1.5 text-slate-900 dark:text-white">{t('plans.sectionTitle')}</h2>
+        <p className="text-sm text-slate-700 dark:text-slate-300">{t('plans.sectionSubtitle')}</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
         {plans.map((plan, index) => (
@@ -154,25 +152,18 @@ const PricingCards = () => {
           >
             <CardHeader>
               {plan.popular && <Badge className="absolute top-4 right-4 bg-[#b87333] hover:bg-[#a0632a] text-white">{t('plans.mostPopular')}</Badge>}
-              <CardTitle className="text-2xl">{t(plan.nameKey)}</CardTitle>
-              <p className="text-sm text-gray-600 dark:text-gray-400">{t(plan.subtitleKey)}</p>
+              <CardTitle className="text-base font-semibold text-white">{t(plan.nameKey)}</CardTitle>
+              <p className="text-xs text-slate-200">{t(plan.subtitleKey)}</p>
             </CardHeader>
             <CardContent className="flex-grow">
               {/* Individual Pricing */}
               {plan.id === 'individual' && plan.pricingKeys && (
                 <div className="mb-6">
-                  <div className="flex items-baseline gap-3 mb-2">
-                    <span className="text-4xl font-bold">
-                      {formatPrice(getRate(plan.pricingKeys.perpetual!))}
-                    </span>
-                    <span className="text-gray-500 text-sm">{t('plans.perpetual')}</span>
-                  </div>
-                  <div className="text-gray-600 dark:text-gray-400 mb-1">{t('plans.or')}</div>
                   <div className="flex items-baseline gap-3 mb-3">
-                    <span className="text-4xl font-bold">
-                      {formatPrice(getRate(plan.pricingKeys.annual!))}
+                    <span className="text-2xl font-semibold text-white">
+                      {formatPrice(getRate(plan.pricingKeys.perpetual))}
                     </span>
-                    <span className="text-gray-500 text-sm">{t('plans.perYear')}</span>
+                    <span className="text-slate-300 text-xs">{t('plans.perpetual')}</span>
                   </div>
                   <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
                     {t(plan.trialKey!)}
@@ -180,79 +171,50 @@ const PricingCards = () => {
                 </div>
               )}
 
-              {/* Enterprise Starter */}
               {plan.id === 'starter' && plan.pricingKeys && (
                 <div className="mb-6">
-                  <div className="mb-4">
-                    <div className="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-2">
-                      {t('plans.upToEmployees', { count: plan.employeeCount! })}
-                    </div>
-                    {/* Annual (was monthly) */}
-                    <div className="block mb-2">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-3xl font-bold">
-                          {formatPrice(getRate(plan.pricingKeys.annual!))}
-                        </span>
-                        <span className="text-gray-500 text-sm">{t('plans.perYear')}</span>
-                      </div>
-                      <div className="text-xs text-gray-500">{t('plans.billedYearly')}</div>
-                    </div>
-
-                    {/* 5 Years (was annual) */}
-                    <div className="block mt-3">
-                      <div className="text-sm text-green-600 font-bold italic">
-                        {formatPrice(getRate(plan.pricingKeys.fiveYear!))}{t('plans.perYear')}
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {t('plans.billed5y', { price: formatPrice(getRate(plan.pricingKeys.fiveYear!) * 5) })}
-                      </div>
-                    </div>
+                  <div className="font-medium text-xs text-slate-200 mb-1.5">
+                    {t('plans.upToEmployees', { count: plan.employeeCount! })}
                   </div>
-                  <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-xs">
-                    {t(plan.discountKey!)}
-                  </Badge>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-semibold text-white">
+                      {formatPrice(getRate(plan.pricingKeys.perpetual) * (plan.lifetimeMultiplier ?? 1))}
+                    </span>
+                    <span className="text-slate-300 text-xs">{t('plans.perpetual')}</span>
+                  </div>
                 </div>
               )}
 
-              {/* Enterprise Growth */}
               {plan.id === 'growth' && plan.tiers && (
                 <div className="mb-6 space-y-4">
                   {plan.tiers.map((tier, i) => (
-                    <div key={i} className={`pb-3 ${i !== plan.tiers!.length - 1 ? 'border-b border-gray-200 dark:border-gray-700' : ''}`}>
-                      <div className="font-semibold text-sm text-gray-700 dark:text-gray-300 mb-1">
+                    <div
+                      key={i}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGrowthTier(i);
+                      }}
+                      className={`pb-3 cursor-pointer rounded-md px-2 ${i !== plan.tiers!.length - 1 ? 'border-b border-white/10' : ''} ${growthTier === i ? 'bg-white/10' : ''}`}
+                    >
+                      <div className="font-medium text-xs text-slate-200 mb-1">
                         {t('plans.upToEmployees', { count: tier.employees })}
                       </div>
-
-                      {/* Annual */}
-                      <div className="flex items-baseline gap-2 mb-1">
-                        <span className="text-2xl font-bold">
-                          {formatPrice(getRate(tier.annualKey))}
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-xl font-semibold text-white">
+                          {formatPrice(getRate(tier.perpetualKey) * (plan.lifetimeMultiplier ?? 1))}
                         </span>
-                        <span className="text-gray-500 text-xs">{t('plans.perYear')}</span>
-                      </div>
-
-                      {/* 5 Year */}
-                      <div className="block">
-                        <div className="text-sm text-green-600 font-bold italic">
-                          {formatPrice(getRate(tier.fiveYearKey))}{t('plans.perYear')}
-                        </div>
-                        <div className="text-[10px] text-gray-500">
-                          {t('plans.billed5yShort', { price: formatPrice(getRate(tier.fiveYearKey) * 5) })}
-                        </div>
+                        <span className="text-slate-300 text-xs">{t('plans.perpetual')}</span>
                       </div>
                     </div>
                   ))}
-                  <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-xs">
-                    {t(plan.discountKey!)}
-                  </Badge>
                 </div>
               )}
 
               {/* Enterprise Corporate (Custom) */}
               {plan.isCustom && (
                 <div className="mb-5 mt-4 text-center">
-                  <div className="text-4xl font-bold mb-2">{t('plans.custom')}</div>
-                  <p className="text-sm text-gray-500 mb-4">{t('plans.customDesc')}</p>
+                  <div className="text-2xl font-semibold text-white mb-1">{t('plans.custom')}</div>
+                  <p className="text-xs text-slate-200 mb-3">{t('plans.customDesc')}</p>
                 </div>
               )}
 
@@ -261,7 +223,7 @@ const PricingCards = () => {
                 {plan.featureKeys.map((featureKey, i) => (
                   <li key={i} className="flex items-start">
                     <CheckCircle className="h-4 w-4 text-teal-600 mr-2 flex-shrink-0 mt-0.5 rtl:ml-2 rtl:mr-0" />
-                    <span className="text-xs">{t(featureKey)}</span>
+                    <span className="text-xs text-slate-200">{t(featureKey)}</span>
                   </li>
                 ))}
               </ul>
@@ -270,9 +232,28 @@ const PricingCards = () => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (plan.id === 'starter' && plan.pricingKeys) {
+                    buy({
+                      productId: 'plan_starter',
+                      name: t(plan.nameKey),
+                      price: getRate(plan.pricingKeys.perpetual) * (plan.lifetimeMultiplier ?? 1),
+                      type: 'plan',
+                    });
+                    return;
+                  }
+                  if (plan.id === 'growth' && plan.tiers) {
+                    const tier = plan.tiers[growthTier] ?? plan.tiers[0];
+                    buy({
+                      productId: tier.employees === 100 ? 'plan_growth_100' : 'plan_growth',
+                      name: `${t(plan.nameKey)} (${tier.employees})`,
+                      price: getRate(tier.perpetualKey) * (plan.lifetimeMultiplier ?? 1),
+                      type: 'plan',
+                    });
+                    return;
+                  }
                   handleNavigation(plan.ctaLink);
                 }}
-                className={`w-full py-3 ${plan.ctaClass}`}
+                className={`w-full py-2 text-sm font-medium ${plan.ctaClass}`}
               >
                 {t(plan.ctaKey)}
               </button>

@@ -5,6 +5,7 @@ import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import { usePathname } from "next/navigation"
 import EmployeeFirstLoginRedirect from "@/components/EmployeeFirstLoginRedirect"
+import TrialExpiredAlert from "@/components/trial/TrialExpiredAlert"
 
 export default function WithHeaderLayout({
   children,
@@ -19,6 +20,7 @@ export default function WithHeaderLayout({
       <EmployeeFirstLoginRedirect />
       <Header />
       <main className={`flex-1 ${isHomePage ? '' : 'pt-24 md:pt-32'}`}>
+        <TrialExpiredAlert />
         {children}
       </main>
       <Footer />

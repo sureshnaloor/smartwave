@@ -1,5 +1,4 @@
 import { Metadata } from "next"
-import { Suspense } from "react"
 import Checkoutcomponent from "@/components/checkout/Checkout"
 import { getUserPreferences } from "@/app/_actions/user-preferences"
 import { redirect } from "next/navigation"
@@ -56,20 +55,21 @@ export default async function PaymentPage({ searchParams }: PageProps) {
     cartItems = order.items.map(item => ({
       type: item.type,
       price: item.price,
-      quantity: item.quantity
+      quantity: item.quantity,
+      productId: item.productId,
+      name: item.name,
+      color: item.color,
     }));
   }
 
   return (
-    <div className="container mx-auto py-10">
-      <Suspense fallback={<div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-smart-teal"></div>
-      </div>}>
-        <Checkoutcomponent
-          orderId={checkoutOrderId}
-          cartItems={cartItems}
-        />
-      </Suspense>
+    <div className="container mx-auto px-4 py-8">
+      <Checkoutcomponent
+        orderId={checkoutOrderId}
+        cartItems={cartItems}
+        initialAddresses={userPrefs.shippingAddresses || []}
+        initialEmail={userPrefs.email || ""}
+      />
     </div>
   )
 }

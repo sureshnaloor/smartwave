@@ -5,42 +5,54 @@ import { useRouter } from 'next/navigation';
 import { getUserPreferences } from '@/app/_actions/user-preferences';
 import { toast } from 'sonner';
 import AddressForm from '@/components/shipping/AddressForm';
-import { Plus, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Plus, Pencil, ArrowLeft } from 'lucide-react';
 import type { ShippingAddress } from '@/app/_actions/user-preferences';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { CheckoutFrame, CHECKOUT_ADDRESS_KEY } from '@/components/checkout/CheckoutFrame';
+import { LogoMark } from '@/components/Logo';
+import type { CheckoutLine } from '@/lib/checkout-totals';
 
 interface AddressStepProps {
   isPhysicalGoods: boolean;
+  items: CheckoutLine[];
+  initialAddresses?: ShippingAddress[];
 }
 
-export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
-  const [shippingAddresses, setShippingAddresses] = useState<ShippingAddress[]>([]);
-  const [selectedAddress, setSelectedAddress] = useState<ShippingAddress | null>(null);
+function pickAddress(addresses: ShippingAddress[], preferId?: string | null) {
+  if (preferId) {
+    const match = addresses.find((address) => address.id === preferId);
+    if (match) return match;
+  }
+  return addresses.find((address) => address.isDefault) || addresses[0] || null;
+}
+
+export default function AddressStep({ isPhysicalGoods, items, initialAddresses = [] }: AddressStepProps) {
+  const [shippingAddresses, setShippingAddresses] = useState<ShippingAddress[]>(initialAddresses);
+  const [selectedAddress, setSelectedAddress] = useState<ShippingAddress | null>(() => pickAddress(initialAddresses));
   const [showAddressForm, setShowAddressForm] = useState(false);
-  const [isDataLoading, setIsDataLoading] = useState(true);
+  const [editingAddress, setEditingAddress] = useState<ShippingAddress | null>(null);
+  const [isDataLoading, setIsDataLoading] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const router = useRouter();
 
-  const fetchAddresses = useCallback(async (selectNewest = false) => {
+  const fetchAddresses = useCallback(async (prefer: "newest" | string | false = false) => {
     try {
-      setIsDataLoading(true);
       const userPrefs = await getUserPreferences();
       if (userPrefs.success) {
         const addresses = userPrefs.shippingAddresses || [];
         setShippingAddresses(addresses);
 
-        // If we just added a new address, select the most recent one
-        if (selectNewest && addresses.length > 0) {
-          const newest = addresses[addresses.length - 1];
-          setSelectedAddress(newest);
-          setShowAddressForm(false);
-        } else if (addresses.length > 0 && !selectedAddress) {
-          // Auto-select default or first address if none selected
-          const defaultAddr = addresses.find(a => a.isDefault) || addresses[0];
-          setSelectedAddress(defaultAddr);
+        if (prefer === "newest" && addresses.length > 0) {
+          setSelectedAddress(addresses[addresses.length - 1]);
+        } else if (typeof prefer === "string") {
+          const match = addresses.find((address) => address.id === prefer);
+          if (match) setSelectedAddress(match);
+        } else {
+          const storedId = typeof window !== "undefined" ? sessionStorage.getItem(CHECKOUT_ADDRESS_KEY) : null;
+          setSelectedAddress((current) => current || pickAddress(addresses, storedId));
         }
 
+        setShowAddressForm(false);
+        setEditingAddress(null);
         return addresses;
       }
     } catch (error) {
@@ -50,11 +62,17 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
       setIsDataLoading(false);
     }
     return [];
-  }, [selectedAddress]);
+  }, []);
 
   useEffect(() => {
-    fetchAddresses();
-  }, [fetchAddresses]);
+    const storedId = sessionStorage.getItem(CHECKOUT_ADDRESS_KEY);
+    if (storedId) {
+      setSelectedAddress((current) => pickAddress(shippingAddresses, storedId) || current);
+    }
+    void fetchAddresses();
+    router.prefetch("/checkout/review?source=cart");
+    router.prefetch("/cart");
+  }, [fetchAddresses, router]);
 
   const handleAddressSelect = (address: ShippingAddress) => {
     setSelectedAddress(address);
@@ -74,8 +92,10 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
 
     try {
       setIsConfirming(true);
-      // Navigate to payment page
-      router.push(`/payment?source=cart`);
+      if (selectedAddress?.id && typeof window !== "undefined") {
+        sessionStorage.setItem(CHECKOUT_ADDRESS_KEY, selectedAddress.id);
+      }
+      router.push(`/checkout/review?source=cart`);
     } catch (error) {
       toast.error("Failed to proceed. Please try again.");
     } finally {
@@ -89,45 +109,51 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
 
   if (isDataLoading) {
     return (
-      <div className="w-full h-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-smart-teal"></div>
+      <div className="flex h-64 w-full items-center justify-center" role="status" aria-label="Loading">
+        <div className="animate-pulse">
+          <LogoMark size={48} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4">
-      <div className="mb-6">
-        <button
-          onClick={handleBack}
-          className="flex items-center gap-2 text-gray-600 hover:text-smart-teal transition-colors mb-4"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Cart</span>
-        </button>
-        <div className="flex items-center gap-2 mb-2">
-          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-smart-teal text-white text-sm font-bold">2</span>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {isPhysicalGoods ? 'Shipping Address' : 'Billing Information'}
-          </h1>
-        </div>
-        <p className="text-gray-600 dark:text-gray-400 text-sm">
-          {isPhysicalGoods 
-            ? 'Please select or add a shipping address for your order'
-            : 'Please provide your billing information'}
-        </p>
-      </div>
-
-      <Card className="mb-6 bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-gray-100 dark:border-white/5 shadow-2xl shadow-gray-200/50 dark:shadow-none relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-smart-teal/5 blur-3xl -mr-16 -mt-16 rounded-full" />
-
-        <div className="flex justify-between items-center mb-6 relative z-10">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            {isPhysicalGoods ? 'Select Shipping Address' : 'Select Billing Address'}
+    <CheckoutFrame
+      step="details"
+      items={items}
+      title={isPhysicalGoods ? "Shipping address" : "Billing details"}
+      footer={
+        <>
+          <button type="button" onClick={handleBack} className="h-9 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 dark:border-white/15 dark:bg-transparent dark:text-slate-200">
+            Back
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={isConfirming || !selectedAddress || showAddressForm}
+            className="checkout-next h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {isConfirming ? "Saving" : "Next"}
+          </button>
+        </>
+      }
+    >
+      <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
+        {isPhysicalGoods
+          ? "Choose where this order should be delivered. You can edit a saved address or add a new one."
+          : "Choose the billing details for this order."}
+      </p>
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-sm font-medium text-slate-900 dark:text-white">
+            {isPhysicalGoods ? "Saved addresses" : "Saved billing details"}
           </h2>
           {!showAddressForm && (
             <button
-              onClick={() => setShowAddressForm(true)}
+              onClick={() => {
+                setEditingAddress(null);
+                setShowAddressForm(true);
+              }}
               className="flex items-center gap-1.5 text-sm font-semibold text-smart-teal hover:text-smart-teal/80 transition-colors bg-smart-teal/5 px-3 py-1.5 rounded-full"
             >
               <Plus className="h-4 w-4" /> Add New
@@ -137,13 +163,16 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
 
         {showAddressForm ? (
           <div className="bg-white dark:bg-zinc-900 p-8 rounded-2xl border border-smart-teal/20 shadow-xl shadow-smart-teal/5 animate-in fade-in zoom-in-95 duration-300 relative z-10">
-            <div className="flex items-center gap-2 mb-8 cursor-pointer text-gray-500 hover:text-smart-teal transition-colors group" onClick={() => setShowAddressForm(false)}>
+            <div className="flex items-center gap-2 mb-8 cursor-pointer text-gray-500 hover:text-smart-teal transition-colors group" onClick={() => { setShowAddressForm(false); setEditingAddress(null); }}>
               <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-              <span className="text-sm font-semibold uppercase tracking-wider">Back to saved addresses</span>
+              <span className="text-sm font-semibold uppercase tracking-wider">
+                {editingAddress ? "Cancel edit" : "Back to saved addresses"}
+              </span>
             </div>
             <AddressForm
-              onSuccess={() => fetchAddresses(true)}
-              onCancel={() => setShowAddressForm(false)}
+              address={editingAddress}
+              onSuccess={() => fetchAddresses(editingAddress?.id || "newest")}
+              onCancel={() => { setShowAddressForm(false); setEditingAddress(null); }}
             />
           </div>
         ) : (
@@ -160,8 +189,11 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
                   Please add a {isPhysicalGoods ? 'shipping' : 'billing'} address to complete your order.
                 </p>
                 <button
-                  onClick={() => setShowAddressForm(true)}
-                  className="inline-flex items-center gap-2 bg-smart-teal text-white px-6 py-2.5 rounded-xl font-bold hover:bg-smart-teal/90 transition-all shadow-lg shadow-smart-teal/20"
+                  onClick={() => {
+                    setEditingAddress(null);
+                    setShowAddressForm(true);
+                  }}
+                  className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90"
                 >
                   Add {isPhysicalGoods ? 'Shipping' : 'Billing'} Address
                 </button>
@@ -184,6 +216,18 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
                       <p className="font-extrabold text-gray-900 dark:text-white uppercase tracking-tight">
                         {address.fullName}
                       </p>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setEditingAddress(address);
+                          setShowAddressForm(true);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-smart-teal hover:text-smart-teal/80"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
                       {address.isDefault && (
                         <span className="text-[10px] bg-smart-teal/10 text-smart-teal px-2 py-0.5 rounded-full font-bold uppercase tracking-widest">
                           Default
@@ -235,29 +279,7 @@ export default function AddressStep({ isPhysicalGoods }: AddressStepProps) {
             ))}
           </div>
         )}
-      </Card>
-
-      <Button
-        onClick={handleConfirm}
-        disabled={isConfirming || !selectedAddress || showAddressForm}
-        className="w-full bg-smart-teal hover:bg-smart-teal/90 text-white py-4.5 rounded-2xl font-black text-xl shadow-xl shadow-smart-teal/20 transition-all duration-300 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed transform hover:scale-[1.01] active:scale-[0.99] uppercase tracking-tighter"
-      >
-        {isConfirming ? (
-          <div className="flex items-center justify-center gap-3">
-            <div className="w-6 h-6 border-3 border-white/20 border-t-white rounded-full animate-spin" />
-            <span>Processing...</span>
-          </div>
-        ) : (
-          <span className="flex items-center justify-center gap-2">
-            <CheckCircle2 className="h-5 w-5" />
-            Confirm & Continue to Payment
-          </span>
-        )}
-      </Button>
-
-      <p className="text-center text-xs text-gray-400 mt-4">
-        You can edit your address after confirming if needed
-      </p>
-    </div>
+      </div>
+    </CheckoutFrame>
   );
 }

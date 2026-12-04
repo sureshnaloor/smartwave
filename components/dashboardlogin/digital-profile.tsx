@@ -6,21 +6,26 @@ import { Edit2, Building2, User } from "lucide-react"
 import VCardEditor from "./vcard-editor"
 import { ProfileData } from "@/app/_actions/profile"
 import Image from "next/image"
+import { redactProfile } from "@/lib/profile-redaction"
 
 interface DigitalProfileProps {
   user: ProfileData
   onUpdate: (updatedData: ProfileData) => void
+  sensitiveLocked?: boolean
 }
 
-export default function DigitalProfile({ user, onUpdate }: DigitalProfileProps) {
+export default function DigitalProfile({ user: source, onUpdate, sensitiveLocked = false }: DigitalProfileProps) {
   const [isEditing, setIsEditing] = useState(false)
 
   if (isEditing) {
-    return <VCardEditor user={user} onUpdate={(data) => {
+    return <VCardEditor user={source} onUpdate={(data) => {
       onUpdate(data)
       setIsEditing(false)
     }} />
   }
+
+  const user = sensitiveLocked ? redactProfile(source) : source
+  const lockClass = sensitiveLocked ? "blur-[6px] select-none pointer-events-none" : ""
 
   return (
     <div className="max-w-4xl mx-auto p-6">
@@ -80,7 +85,7 @@ export default function DigitalProfile({ user, onUpdate }: DigitalProfileProps) 
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">Website</label>
-                  <p className="text-gray-900">
+                  <p className={`text-gray-900 ${lockClass}`}>
                     {user.website ? (
                       <a href={user.website} target="_blank" rel="noopener noreferrer" 
                          className="text-blue-600 hover:text-blue-800">
@@ -115,7 +120,7 @@ export default function DigitalProfile({ user, onUpdate }: DigitalProfileProps) 
           {/* Contact Information */}
           <section className="space-y-4">
             <h2 className="text-xl font-semibold text-gray-800 border-b pb-2">Contact Information</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${lockClass}`}>
               <div>
                 <label className="text-sm font-medium text-gray-500">Work Email</label>
                 <p className="text-gray-900">{user.workEmail || "Not specified"}</p>
@@ -138,7 +143,7 @@ export default function DigitalProfile({ user, onUpdate }: DigitalProfileProps) 
           {/* Work Address */}
           <section className="space-y-4">
             <h2 className="text-xl font-semibold text-gray-800 border-b pb-2">Work Address</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 ${lockClass}`}>
               <div className="md:col-span-2">
                 <label className="text-sm font-medium text-gray-500">Street Address</label>
                 <p className="text-gray-900">{user.workStreet || "Not specified"}</p>
@@ -166,7 +171,7 @@ export default function DigitalProfile({ user, onUpdate }: DigitalProfileProps) 
           {(user.linkedin || user.twitter || user.facebook || user.instagram || user.youtube) && (
             <section className="space-y-4">
               <h2 className="text-xl font-semibold text-gray-800 border-b pb-2">Social Media</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className={`grid grid-cols-1 md:grid-cols-3 gap-6 ${lockClass}`}>
                 {user.linkedin && (
                   <div>
                     <label className="text-sm font-medium text-gray-500">LinkedIn</label>

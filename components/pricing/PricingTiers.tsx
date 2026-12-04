@@ -79,7 +79,7 @@ export default function PricingTiers() {
                 </li>
               ))}
             </ul>
-            <Link href="/store">
+            <Link href="/#pricing">
               <Button className="w-full" variant={tier.popular ? "default" : "outline"}>
                 Get Started
               </Button>

@@ -99,7 +99,7 @@ export async function GET(
                 // it is updated with the latest profile/pass data.
                 await updateGoogleWalletObject(profile, passData, host);
 
-                const url = generateGoogleWalletUrl(profile, passData, host);
+                const url = await generateGoogleWalletUrl(profile, passData, host);
                 return NextResponse.redirect(url);
             } catch (err) {
                 console.error("[Wallet API] Google Wallet error:", err);

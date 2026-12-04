@@ -14,7 +14,7 @@ export default function PricingCTA() {
         <p className="text-xl mb-8 opacity-90">
           {t('pcta.subtitle')}
         </p>
-        <Link href="/store">
+        <Link href="/contact-us">
           <Button size="lg" variant="secondary">
             {t('pcta.button')}
           </Button>

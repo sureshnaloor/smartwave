@@ -9,12 +9,11 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 
-import { User, ShoppingCart, Heart, Settings, ShoppingBag, Loader2, UserCheck, LayoutDashboard } from "lucide-react";
+import { User, ShoppingCart, Settings, ShoppingBag, Loader2, UserCheck, LayoutDashboard } from "lucide-react";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { saveThemePreference, getThemePreference } from "@/app/_actions/theme";
 import { toast } from "@/components/ui/use-toast";
 import { useFormStatus } from "react-dom";
-import WishlistItems from "@/components/wishlist/WishlistItems";
 import CartItems from "@/components/cart/CartItems";
 import OrderItems from "@/components/order/OrderItems";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
@@ -24,6 +23,7 @@ import { Truck } from "lucide-react"; // Add to imports
 import ShippingAddresses from "@/components/shipping/ShippingAddresses";
 import UserDashboardlogin from "@/components/dashboardlogin/UserDashboardlogin";
 import UserOverview from "@/components/dashboard/UserOverview";
+import DemoPricing from "@/components/demo/DemoPricing";
 
 // Submit button with loading state for theme form
 function SaveThemeButton() {
@@ -62,7 +62,9 @@ export default function ProfilePage() {
   const promoTimerRef = useRef<number | null>(null);
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (typeof window === 'undefined') return 'dashboard';
-    return sessionStorage.getItem('profile_active_tab') || 'dashboard';
+    const stored = sessionStorage.getItem('profile_active_tab');
+    if (!stored || stored === 'wishlist') return 'dashboard';
+    return stored;
   });
 
   // Check user authentication
@@ -72,6 +74,16 @@ export default function ProfilePage() {
       router.push("/");
     }
   }, [status, router, mounted]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('section') !== 'pricing') return;
+    setActiveTab('dashboard');
+    const timer = window.setTimeout(() => {
+      document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Persist selected tab to avoid resets on re-render
   useEffect(() => {
@@ -146,32 +158,28 @@ export default function ProfilePage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-7 mb-8">  {/* Changed from grid-cols-5 */}
-          <TabsTrigger value="dashboard" className="flex gap-2 items-center">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto mb-6">
+          <TabsTrigger value="dashboard" className="flex gap-2 items-center text-sm font-medium">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden sm:inline">Dashboard</span>
           </TabsTrigger>
-          <TabsTrigger value="profile-setup" className="flex gap-2 items-center">
+          <TabsTrigger value="profile-setup" className="flex gap-2 items-center text-sm font-medium">
             <UserCheck className="h-4 w-4" />
             <span className="hidden sm:inline">Profile</span>
           </TabsTrigger>
-          <TabsTrigger value="settings" className="flex gap-2 items-center">
+          <TabsTrigger value="settings" className="flex gap-2 items-center text-sm font-medium">
             <Settings className="h-4 w-4" />
             <span className="hidden sm:inline">Settings</span>
           </TabsTrigger>
-          <TabsTrigger value="wishlist" className="flex gap-2 items-center">
-            <Heart className="h-4 w-4" />
-            <span className="hidden sm:inline">Wishlist</span>
-          </TabsTrigger>
-          <TabsTrigger value="cart" className="flex gap-2 items-center">
+          <TabsTrigger value="cart" className="flex gap-2 items-center text-sm font-medium">
             <ShoppingCart className="h-4 w-4" />
             <span className="hidden sm:inline">Cart</span>
           </TabsTrigger>
-          <TabsTrigger value="orders" className="flex gap-2 items-center">
+          <TabsTrigger value="orders" className="flex gap-2 items-center text-sm font-medium">
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Orders</span>
           </TabsTrigger>
-          <TabsTrigger value="shipping" className="flex gap-2 items-center">
+          <TabsTrigger value="shipping" className="flex gap-2 items-center text-sm font-medium">
             <Truck className="h-4 w-4" />
             <span className="hidden sm:inline">Shipping</span>
           </TabsTrigger>
@@ -181,6 +189,9 @@ export default function ProfilePage() {
           <Suspense fallback={<LoadingSpinner />}>
             <UserOverview />
           </Suspense>
+          <div className="mt-10 -mx-4 sm:mx-0">
+            <DemoPricing />
+          </div>
         </TabsContent>
         
         <TabsContent value="profile-setup">
@@ -229,7 +240,7 @@ export default function ProfilePage() {
                     <div>
                       <Label>Order & Account Notifications</Label>
                       <p className="text-sm text-gray-500">
-                        Notifications about your orders, cart, and wishlist (required)
+                        Notifications about your orders and cart (required)
                       </p>
                     </div>
                     <Switch checked={true} disabled />
@@ -332,12 +343,6 @@ export default function ProfilePage() {
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
-        
-        <TabsContent value="wishlist">
-          <Suspense fallback={<LoadingSpinner />}>
-            <WishlistItems />
-          </Suspense>
         </TabsContent>
         
         <TabsContent value="cart">

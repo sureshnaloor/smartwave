@@ -1,6 +1,6 @@
 'use client';
 
-import { User, Heart, ShoppingCart, Package, LogOut, Globe } from 'lucide-react';
+import { User, ShoppingCart, Package, LogOut, Globe } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -23,10 +23,6 @@ export default function Avatar() {
     router.push('/profile');
   };
 
-  const handleWishlistClick = () => {
-    router.push('/wishlist');
-  };
-  
   const handleCartClick = () => {
     router.push('/cart');
   };
@@ -122,10 +118,6 @@ export default function Avatar() {
         </DropdownMenuItem>
         {!isCorporateEmployee && (
           <>
-            <DropdownMenuItem onClick={handleWishlistClick} className="cursor-pointer">
-              <Heart className="mr-2 h-4 w-4" />
-              <span>Wishlist</span>
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={handleCartClick} className="cursor-pointer">
               <ShoppingCart className="mr-2 h-4 w-4" />
               <span>Cart</span>

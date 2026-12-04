@@ -24,9 +24,11 @@ import type { ProfileData as CardProfileData } from "@/app/_actions/profile"
 
 interface DigitalProfileProps {
   profileData: ProfileData
+  /** Hide email, phone, and other contact details. Name, position, and company stay visible. */
+  sensitiveLocked?: boolean
 }
 
-export function DigitalProfile({ profileData }: DigitalProfileProps) {
+export function DigitalProfile({ profileData, sensitiveLocked = false }: DigitalProfileProps) {
   // Use "classic" as default for layout theme
   const [layoutTheme, setLayoutTheme] = useState<ThemeType>("classic")
   // Use light/dark theme with system preference as default
@@ -257,6 +259,7 @@ export function DigitalProfile({ profileData }: DigitalProfileProps) {
                 : layoutTheme === "glassmorphism"
                   ? "grid-cols-1"
                   : "grid-cols-1 md:grid-cols-2",
+          sensitiveLocked && "[&_p]:blur-[6px] [&_p]:select-none [&_a]:pointer-events-none [&_a]:blur-[6px] [&_.prose]:blur-[6px] [&_.prose]:select-none"
         )}>
           <ContactInfo {...profileData} theme={layoutTheme} />
           <Locations {...profileData} theme={layoutTheme} />
@@ -281,6 +284,7 @@ export function DigitalProfile({ profileData }: DigitalProfileProps) {
                   user={profileData as unknown as CardProfileData}
                   maxDisplayWidth={480}
                   showWalletButtons={false}
+                  sensitiveLocked={sensitiveLocked}
                 />
               </div>
             </div>

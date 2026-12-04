@@ -8,7 +8,6 @@ import { LucideIcon } from 'lucide-react';
 import { 
   Mail, 
   DollarSign, 
-  ShoppingBag,
   Info,
   Globe, // Add Globe icon for country selector
   BookOpen, // Add BookOpen icon for guide
@@ -30,7 +29,6 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { href: '/store', label: 'Store', icon: ShoppingBag, requiresAuth: true },
   { href: '/pricing', label: 'Pricing', icon: DollarSign, requiresAuth: false },
   { href: '/wallet', label: 'Wallet', icon: CreditCard, requiresAuth: false },
   { href: '/demo', label: 'Demo', icon: PlayCircle, requiresAuth: false },
@@ -70,7 +68,7 @@ export default function Navigation({ variant = 'full' }: { variant?: 'full' | 'c
   // Rest of the existing navigation code for full variant
   const visibleNavItems = navItems.filter(item => {
     // Hide Store, Pricing, Guide Me for corporate employees
-    if (isCorporateEmployee && (item.href === '/store' || item.href === '/pricing' || item.href === '/guide-me')) {
+    if (isCorporateEmployee && (item.href === '/pricing' || item.href === '/guide-me')) {
       return false;
     }
     return !item.requiresAuth || (item.requiresAuth && isAuthenticated);
@@ -79,7 +77,10 @@ export default function Navigation({ variant = 'full' }: { variant?: 'full' | 'c
   return (
     <nav className="flex flex-col gap-2">
       {visibleNavItems.map((item) => {
-        const isActive = pathname === item.href;
+        const href = item.href === '/pricing'
+          ? (isAuthenticated ? '/profile?section=pricing' : '/#pricing')
+          : item.href;
+        const isActive = pathname === href || (item.href === '/pricing' && pathname === '/profile' && href.includes('section=pricing'));
         
         // If this is a dropdown parent item
         if (item.children) {
@@ -113,7 +114,7 @@ export default function Navigation({ variant = 'full' }: { variant?: 'full' | 'c
         return (
           <Link 
             key={item.href} 
-            href={item.href}
+            href={href}
             className="group"
           >
             <motion.div

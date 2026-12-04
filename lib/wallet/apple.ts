@@ -4,6 +4,8 @@ import path from "path";
 import fs from "fs";
 import { ProfileData } from "@/app/_actions/profile";
 import { AdminPass } from "@/lib/admin/pass";
+import { getDigitalAccess } from "@/lib/digital-access";
+import { redactProfile } from "@/lib/profile-redaction";
 
 export async function generateApplePass(user: ProfileData, host?: string, passData?: AdminPass) {
     try {
@@ -152,6 +154,9 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
             }
         }
 
+        const access = user.userEmail ? await getDigitalAccess(user.userEmail) : { locked: false };
+        const shown = access.locked ? redactProfile(user) : user;
+
         if (passData) {
             pass.type = "eventTicket";
 
@@ -255,17 +260,17 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
                 {
                     key: "workPhone",
                     label: "WORK",
-                    value: user.workPhone || "",
+                    value: shown.workPhone || "",
                 },
                 {
                     key: "mobile",
                     label: "MOBILE",
-                    value: user.mobile || "",
+                    value: shown.mobile || "",
                 },
                 {
                     key: "workEmail",
                     label: "EMAIL",
-                    value: user.workEmail || "",
+                    value: shown.workEmail || "",
                 }
             );
 
@@ -286,12 +291,12 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
                 {
                     key: "workEmailBack",
                     label: "Work Email",
-                    value: user.workEmail || "",
+                    value: shown.workEmail || "",
                 },
                 {
                     key: "personalEmail",
                     label: "Personal Email",
-                    value: user.personalEmail || "",
+                    value: shown.personalEmail || "",
                 },
                 {
                     key: "companyBack",
@@ -301,14 +306,14 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
                 {
                     key: "website",
                     label: "Website",
-                    value: user.website || "",
-                    ...(user.website ? { dataDetectorTypes: ["PKDataDetectorTypeLink" as const] } : {}),
+                    value: shown.website || "",
+                    ...(shown.website && !access.locked ? { dataDetectorTypes: ["PKDataDetectorTypeLink" as const] } : {}),
                 },
                 {
                     key: "linkedin",
                     label: "LinkedIn",
-                    value: user.linkedin || "",
-                    ...(user.linkedin ? { dataDetectorTypes: ["PKDataDetectorTypeLink" as const] } : {}),
+                    value: shown.linkedin || "",
+                    ...(shown.linkedin && !access.locked ? { dataDetectorTypes: ["PKDataDetectorTypeLink" as const] } : {}),
                 }
             );
 
