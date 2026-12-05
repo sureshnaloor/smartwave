@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifySuperAdminCredentials, signAdminSession, COOKIE_NAME } from "@/lib/admin/auth";
+import { verifySuperAdminCredentials, signAdminSession, COOKIE_NAME, adminSessionCookie } from "@/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,13 +20,7 @@ export async function POST(req: NextRequest) {
 
     const token = signAdminSession({ type: "super" });
     const res = NextResponse.json({ success: true });
-    res.cookies.set(COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60,
-      path: "/",
-    });
+    res.cookies.set(COOKIE_NAME, token, adminSessionCookie(req.nextUrl.protocol === "https:"));
     return res;
   } catch (e) {
     console.error("[admin super login]", e);

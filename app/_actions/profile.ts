@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { ObjectId } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import { getAdminUsersCollection } from '@/lib/admin/db';
+import type { AccomplishmentsData } from '@/lib/accomplishments';
+import { normalizeProfessional } from '@/lib/professional-profile';
 
 export type ProfileData = {
   _id?: ObjectId;
@@ -38,6 +40,7 @@ export type ProfileData = {
   facebook: string;
   instagram: string;
   youtube: string;
+  github?: string;
   notes: string;
   name: string;
   workAddress: string;
@@ -46,6 +49,8 @@ export type ProfileData = {
   createdAt: Date;
   updatedAt: Date;
   shorturl?: string;
+  accomplishments?: AccomplishmentsData;
+  professional?: import("@/lib/professional-profile").ProfessionalProfile;
   /** When set, profile is owned by company admin; only admin can edit/delete */
   createdByAdminId?: ObjectId;
 }
@@ -72,6 +77,7 @@ export async function saveProfile(data: Partial<ProfileData>, userEmail: string)
       ...data,
       userEmail: normalizedEmail,
       updatedAt: now,
+      ...(data.professional ? { professional: normalizeProfessional(data.professional) } : {}),
     };
 
     const existingProfile = await db.collection('profiles').findOne({ userEmail: normalizedEmail });

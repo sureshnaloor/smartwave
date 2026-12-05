@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Edit2, Building2, User } from "lucide-react"
+import Link from "next/link"
 import VCardEditor from "./vcard-editor"
 import { ProfileData } from "@/app/_actions/profile"
 import Image from "next/image"
@@ -230,6 +231,21 @@ export default function DigitalProfile({ user: source, onUpdate, sensitiveLocked
               </div>
             </section>
           )}
+
+          <section className="space-y-2 border-t border-slate-200 pt-6">
+            <h2 className="text-sm font-medium text-slate-900">Resume & accomplishments</h2>
+            <p className="text-xs text-slate-600">A public page for your resume, experience, and highlights. It is also linked from your wallet pass.</p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link href="/accomplishments" className="text-sm font-medium text-blue-700">
+                Edit accomplishments
+              </Link>
+              {source.shorturl && (
+                <Link href={`/accomplishments/${source.shorturl}`} className="text-sm font-medium text-blue-700">
+                  View public page
+                </Link>
+              )}
+            </div>
+          </section>
         </div>
       </div>
     </div>

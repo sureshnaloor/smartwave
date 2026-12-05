@@ -31,7 +31,9 @@ export default function AdminLoginPage() {
         setError(data.error ?? "Login failed");
         return;
       }
-      if (data.firstLoginDone === false) {
+      if (data.sessionType === "super") {
+        router.push("/admin/super/dashboard");
+      } else if (data.firstLoginDone === false) {
         router.push("/admin/change-password");
       } else {
         router.push("/admin/dashboard");

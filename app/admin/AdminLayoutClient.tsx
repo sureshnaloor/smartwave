@@ -86,6 +86,19 @@ export function AdminLayoutClient() {
           <Link href="/admin/passes/memberships" className={subLinkClass}>
             Membership Requests
           </Link>
+          {session.type === "super" && (
+            <>
+              <Link href="/admin/digital-access" className={subLinkClass}>
+                Digital access
+              </Link>
+              <Link href="/admin/orders" className={subLinkClass}>
+                Orders
+              </Link>
+              <Link href="/admin/registrations" className={subLinkClass}>
+                Free registrations
+              </Link>
+            </>
+          )}
           {session.type === "admin" && session.role === "corporate" && (
             <Link href="/admin/notifications" className={subLinkClass}>
               Notifications

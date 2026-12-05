@@ -163,6 +163,11 @@ async function createWalletObject(user: ProfileData, issuerId: string, passData?
         ],
         linksModuleData: {
             uris: [
+                ...(user.shorturl ? [{
+                    uri: `${appBaseUrl}/accomplishments/${user.shorturl}`,
+                    description: "Resume & Accomplishments",
+                    id: "accomplishments_link"
+                }] : []),
                 {
                     uri: appBaseUrl,
                     description: "SmartWave Web App (Sign up/Profile)",

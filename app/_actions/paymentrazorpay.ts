@@ -297,6 +297,44 @@ export async function verifyPayment(formData: FormData) {
   }
 }
 
+/** Keep the cart when Razorpay does not confirm a successful payment. */
+export async function keepCartAfterUnpaidAttempt(razorpayOrderId: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email || !razorpayOrderId) return { success: false as const };
+
+  const { db } = await connectToDatabase();
+  const pref = await db.collection('userpreferences').findOne({
+    email: session.user.email,
+    'razorpayPayments.orderId': razorpayOrderId,
+  });
+  if (!pref) return { success: false as const };
+
+  const payment = (pref.razorpayPayments || []).find((entry: { orderId?: string }) => entry.orderId === razorpayOrderId);
+  if (!payment) return { success: false as const };
+  if (payment.paymentStatus === 'completed' || payment.status === 'payment_completed') {
+    return { success: true as const, paid: true };
+  }
+
+  const cart = Array.isArray(pref.cart) ? pref.cart : [];
+  const items = Array.isArray(payment.items) ? payment.items : [];
+  const update: { $set: Record<string, unknown> } = {
+    $set: {
+      'razorpayPayments.$.paymentStatus': payment.paymentStatus === 'failed' ? 'failed' : 'abandoned',
+      'razorpayPayments.$.status': payment.status === 'payment_failed' ? 'payment_failed' : 'tried_to_order',
+      'razorpayPayments.$.updatedAt': new Date(),
+    },
+  };
+  if (cart.length === 0 && items.length > 0) {
+    update.$set.cart = items;
+  }
+
+  await db.collection('userpreferences').updateOne(
+    { email: session.user.email, 'razorpayPayments.orderId': razorpayOrderId },
+    update
+  );
+  return { success: true as const };
+}
+
 export async function getOrderDetails(orderId: string) {
   if (!orderId) {
     return { error: 'Order ID is required' };

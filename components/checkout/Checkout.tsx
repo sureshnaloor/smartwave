@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { createOrder, verifyPayment } from '@/app/_actions/paymentrazorpay';
+import { createOrder, verifyPayment, keepCartAfterUnpaidAttempt } from '@/app/_actions/paymentrazorpay';
 import { getUserPreferences } from '@/app/_actions/user-preferences';
 import { toast } from 'sonner';
 import type { ShippingAddress } from '@/app/_actions/user-preferences';
@@ -117,6 +117,7 @@ export default function Checkout({
         throw new Error(response.error);
       }
 
+      let paymentFinished = false;
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: response.amount,
@@ -141,12 +142,14 @@ export default function Checkout({
             const result = await verifyPayment(formData);
 
             if (result.success) {
+              paymentFinished = true;
               toast.success('Payment successful!');
-              // Refresh cart to update badge
               await refreshCart();
-              // Redirect to success page
               router.push(`/order-success?orderId=${result.finalOrderId || result.orderId}`);
             } else {
+              paymentFinished = true;
+              await keepCartAfterUnpaidAttempt(response.razorpay_order_id);
+              await refreshCart();
               throw new Error(result.error || 'Payment verification failed');
             }
           } catch (error) {
@@ -167,10 +170,26 @@ export default function Checkout({
         },
         theme: {
           color: '#3399cc'
-        }
+        },
+        modal: {
+          ondismiss: async () => {
+            if (paymentFinished) return;
+            paymentFinished = true;
+            await keepCartAfterUnpaidAttempt(response.id);
+            await refreshCart();
+            toast.message('Payment was not completed. Your cart is still saved.');
+          },
+        },
       };
 
       const paymentObject = new (window as any).Razorpay(options);
+      paymentObject.on('payment.failed', async () => {
+        if (paymentFinished) return;
+        paymentFinished = true;
+        await keepCartAfterUnpaidAttempt(response.id);
+        await refreshCart();
+        toast.error('Payment was not completed. Your cart is still saved.');
+      });
       paymentObject.open();
     } catch (error) {
       console.error('Payment initialization failed:', error);

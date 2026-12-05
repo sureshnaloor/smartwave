@@ -153,3 +153,140 @@ export async function ensureLockedWalletPush(email: string): Promise<void> {
     console.error("[digital-access] Wallet lock push failed:", error);
   }
 }
+
+export type ManualAccessGrant = {
+  reference: string;
+  plan: string;
+  amount: string;
+  currency: string;
+  note: string;
+  paidOn: string;
+};
+
+function clip(value: unknown, max: number) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+export function sanitizeManualGrant(input: Partial<ManualAccessGrant>): ManualAccessGrant {
+  const amountRaw = clip(input.amount, 20).replace(/[^0-9.]/g, "");
+  const currency = clip(input.currency, 3).toUpperCase();
+  return {
+    reference: clip(input.reference, 80),
+    plan: clip(input.plan, 80),
+    amount: amountRaw,
+    currency: /^[A-Z]{3}$/.test(currency) ? currency : "",
+    note: clip(input.note, 500),
+    paidOn: /^\d{4}-\d{2}-\d{2}$/.test(clip(input.paidOn, 10)) ? clip(input.paidOn, 10) : "",
+  };
+}
+
+export async function lookupManualAccess(email: string) {
+  const normalized = email.trim().toLowerCase();
+  const access = await getDigitalAccess(normalized);
+  const { db } = await connectToDatabase();
+  const variants = emailVariants(normalized);
+  const [user, profile, prefs] = await Promise.all([
+    db.collection("users").findOne({ email: { $in: variants } }, { projection: { email: 1, name: 1 } }),
+    db.collection("profiles").findOne({ userEmail: { $in: variants } }, { projection: { name: 1, firstName: 1, lastName: 1, title: 1, company: 1, shorturl: 1 } }),
+    db.collection("userpreferences").findOne({ email: { $in: variants } }, { projection: { digitalAccess: 1, digitalAccessGrant: 1 } }),
+  ]);
+  const name = profile?.name || [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") || user?.name || "";
+  return {
+    email: normalized,
+    name,
+    title: profile?.title || "",
+    company: profile?.company || "",
+    shorturl: profile?.shorturl || "",
+    accountFound: Boolean(user),
+    profileFound: Boolean(profile),
+    access,
+    grant: prefs?.digitalAccessGrant || null,
+  };
+}
+
+/** Admin approval: keep the full digital profile and wallet visible. */
+export async function grantManualDigitalAccess(email: string, enabledBy: string, details: ManualAccessGrant) {
+  const normalized = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+    return { success: false as const, error: "Enter a valid email address." };
+  }
+
+  const { db } = await connectToDatabase();
+  const variants = emailVariants(normalized);
+  const now = new Date();
+  const grant = {
+    ...sanitizeManualGrant(details),
+    enabledAt: now,
+    enabledBy,
+  };
+
+  const prefs = await db.collection("userpreferences").findOne({ email: { $in: variants } });
+  if (prefs?._id) {
+    await db.collection("userpreferences").updateOne(
+      { _id: prefs._id },
+      {
+        $set: {
+          digitalAccess: "perpetual",
+          digitalAccessGrantedAt: now,
+          digitalAccessGrant: grant,
+          updatedAt: now,
+        },
+        $unset: { walletLockedPushAt: "" },
+      }
+    );
+  } else {
+    await db.collection("userpreferences").insertOne({
+      email: normalized,
+      digitalAccess: "perpetual",
+      digitalAccessGrantedAt: now,
+      digitalAccessGrant: grant,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  const profileResult = await db.collection("profiles").updateOne(
+    { userEmail: { $in: variants } },
+    { $set: { isPremium: true, updatedAt: now } }
+  );
+
+  try {
+    const { getProfile } = await import("@/app/_actions/profile");
+    const profile = await getProfile(normalized);
+    if (profile?.shorturl) {
+      const { revalidatePath } = await import("next/cache");
+      revalidatePath(`/publicprofile/${profile.shorturl}`);
+      revalidatePath(`/accomplishments/${profile.shorturl}`);
+    }
+    if (profile) {
+      const { updateGoogleWalletObject } = await import("@/lib/wallet/google");
+      const { sendApplePushNotification } = await import("@/lib/wallet/push");
+      await updateGoogleWalletObject(profile).catch(() => {});
+      await sendApplePushNotification(normalized).catch(() => {});
+    }
+  } catch (error) {
+    console.error("[digital-access] Wallet restore after approval failed:", error);
+  }
+
+  const summary = await lookupManualAccess(normalized);
+  return {
+    success: true as const,
+    profileFound: profileResult.matchedCount > 0,
+    ...summary,
+  };
+}
+
+export async function listManualDigitalGrants() {
+  const { db } = await connectToDatabase();
+  const rows = await db.collection("userpreferences")
+    .find({ digitalAccessGrant: { $exists: true } })
+    .project({ email: 1, digitalAccessGrant: 1 })
+    .sort({ "digitalAccessGrant.enabledAt": -1 })
+    .limit(40)
+    .toArray();
+
+  return rows.map((row) => ({
+    email: String(row.email || ""),
+    grant: row.digitalAccessGrant,
+  }));
+}

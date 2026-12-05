@@ -56,7 +56,11 @@ export default function OrderItems() {
     try {
       const userPrefs = await getUserPreferences()
       if (userPrefs?.orders) {
-        setOrders(userPrefs.orders as Order[])
+        const placed = (userPrefs.orders as Order[]).filter((order) => {
+          const status = String(order.status || "")
+          return status !== "pending" && status !== "created" && status !== "payment_failed" && status !== "tried_to_order"
+        })
+        setOrders(placed)
       }
     } catch (error) {
       // console.error("Failed to load orders:", error)

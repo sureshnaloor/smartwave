@@ -12,6 +12,7 @@ import { ThemeSwitcher } from "./theme-switcher"
 import { Button } from "@/components/ui/button"
 // First, add the Download icon import at the top
 import { Sun, Moon, Download, Wallet } from "lucide-react"
+import Link from "next/link"
 import {
   ThemeType,
   ProfileData
@@ -246,6 +247,17 @@ export function DigitalProfile({ profileData, sensitiveLocked = false }: Digital
             theme={layoutTheme}
           />
         </div>
+
+        {profileData.shorturl && (
+          <div className="mb-6">
+            <Link
+              href={`/accomplishments/${profileData.shorturl}`}
+              className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Resume & accomplishments
+            </Link>
+          </div>
+        )}
 
         {/* Main Grid */}
         <div className={cn(

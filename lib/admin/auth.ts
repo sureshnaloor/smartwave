@@ -5,13 +5,22 @@ import type { AdminSessionPayload, AdminUser } from "./types";
 import { DEFAULT_ADMIN_LIMITS } from "./types";
 
 const COOKIE_NAME = "admin_session";
-const JWT_SECRET = process.env.NEXTAUTH_SECRET;
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
-const SUPER_ADMIN_PASSWORD = process.env.SUPER_ADMIN_PASSWORD;
+
+function jwtSecret(): string | undefined {
+  return process.env.NEXTAUTH_SECRET?.trim();
+}
+
+function superAdminEmail(): string {
+  return process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase() ?? "";
+}
+
+function superAdminPassword(): string {
+  return process.env.SUPER_ADMIN_PASSWORD?.trim() ?? "";
+}
 
 /** Check if super admin credentials (from .env) are configured */
 export function isSuperAdminConfigured(): boolean {
-  return !!(SUPER_ADMIN_EMAIL && SUPER_ADMIN_PASSWORD);
+  return !!(superAdminEmail() && superAdminPassword());
 }
 
 /** Verify super admin email + password against .env */
@@ -19,9 +28,21 @@ export function verifySuperAdminCredentials(
   email: string,
   password: string
 ): boolean {
-  if (!SUPER_ADMIN_EMAIL || !SUPER_ADMIN_PASSWORD) return false;
-  const normalized = email.trim().toLowerCase();
-  return normalized === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASSWORD;
+  const expectedEmail = superAdminEmail();
+  const expectedPassword = superAdminPassword();
+  if (!expectedEmail || !expectedPassword) return false;
+  return email.trim().toLowerCase() === expectedEmail && password === expectedPassword;
+}
+
+/** Session cookie. Secure only on HTTPS so `next start` on http still keeps the login. */
+export function adminSessionCookie(secure: boolean) {
+  return {
+    httpOnly: true,
+    secure,
+    sameSite: "lax" as const,
+    maxAge: 7 * 24 * 60 * 60,
+    path: "/",
+  };
 }
 
 /** Verify admin user (from MongoDB) credentials */
@@ -43,15 +64,17 @@ export async function hashPassword(password: string): Promise<string> {
 
 /** Create JWT for admin session */
 export function signAdminSession(payload: AdminSessionPayload): string {
-  if (!JWT_SECRET) throw new Error("NEXTAUTH_SECRET required for admin session");
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
+  const secret = jwtSecret();
+  if (!secret) throw new Error("NEXTAUTH_SECRET required for admin session");
+  return jwt.sign(payload, secret, { expiresIn: "7d" });
 }
 
 /** Verify and decode admin session JWT */
 export function verifyAdminSession(token: string): AdminSessionPayload | null {
-  if (!JWT_SECRET) return null;
+  const secret = jwtSecret();
+  if (!secret) return null;
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as AdminSessionPayload;
+    const decoded = jwt.verify(token, secret) as AdminSessionPayload;
     return decoded;
   } catch {
     return null;

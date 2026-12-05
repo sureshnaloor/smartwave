@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminUserCredentials, signAdminSession, COOKIE_NAME } from "@/lib/admin/auth";
+import { verifyAdminUserCredentials, verifySuperAdminCredentials, signAdminSession, COOKIE_NAME, adminSessionCookie } from "@/lib/admin/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,13 @@ export async function POST(req: NextRequest) {
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password required" }, { status: 400 });
+    }
+
+    if (verifySuperAdminCredentials(email, password)) {
+      const token = signAdminSession({ type: "super" });
+      const res = NextResponse.json({ success: true, sessionType: "super" });
+      res.cookies.set(COOKIE_NAME, token, adminSessionCookie(req.nextUrl.protocol === "https:"));
+      return res;
     }
 
     const user = await verifyAdminUserCredentials(email, password);
@@ -31,13 +38,7 @@ export async function POST(req: NextRequest) {
       success: true,
       firstLoginDone: user.firstLoginDone,
     });
-    res.cookies.set(COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60,
-      path: "/",
-    });
+    res.cookies.set(COOKIE_NAME, token, adminSessionCookie(req.nextUrl.protocol === "https:"));
     return res;
   } catch (e) {
     console.error("[admin login]", e);

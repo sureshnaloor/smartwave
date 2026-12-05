@@ -276,6 +276,12 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
 
             // Back fields
             pass.backFields.push(
+                ...(user.shorturl ? [{
+                    key: "accomplishments",
+                    label: "Resume & Accomplishments",
+                    value: `${baseUrl}/accomplishments/${user.shorturl}`,
+                    dataDetectorTypes: ["PKDataDetectorTypeLink" as const],
+                }] : []),
                 {
                     key: "web_app",
                     label: "Open in Browser",

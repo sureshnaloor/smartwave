@@ -219,7 +219,10 @@ export async function getUserPreferences() {
     const { db } = await connectToDatabase();
     const collection = db.collection("userpreferences");
 
-    const userPreference = await collection.findOne<UserPreferences>(
+    const userPreference = await collection.findOne<UserPreferences & {
+      razorpayPayments?: Array<{ orderId?: string; paymentStatus?: string; status?: string; createdAt?: Date | string; items?: CartItem[] }>;
+      cartKeptFor?: string;
+    }>(
       { email: session.user.email },
       { projection: { _id: 0 } }
     );
@@ -235,11 +238,31 @@ export async function getUserPreferences() {
       };
     }
 
+    const cart = userPreference.cart || [];
+    const payments = Array.isArray(userPreference.razorpayPayments) ? userPreference.razorpayPayments : [];
+    const latestPayment = [...payments].sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))[0];
+    const latestIsUnpaid = Boolean(
+      latestPayment
+      && latestPayment.paymentStatus !== "completed"
+      && latestPayment.status !== "payment_completed"
+      && Array.isArray(latestPayment.items)
+      && latestPayment.items.length > 0
+    );
+    const alreadyKept = userPreference.cartKeptFor === latestPayment?.orderId;
+    let restoredCart = cart;
+    if (cart.length === 0 && latestIsUnpaid && latestPayment && !alreadyKept) {
+      restoredCart = latestPayment.items || [];
+      await collection.updateOne(
+        { email: session.user.email },
+        { $set: { cart: restoredCart, cartKeptFor: latestPayment.orderId, updatedAt: new Date() } }
+      );
+    }
+
     return {
       success: true,
       email: session.user.email,
       wishlist: userPreference.wishlist || [],
-      cart: userPreference.cart || [],
+      cart: restoredCart,
       orders: userPreference.orders || [],
       shippingAddresses: userPreference.shippingAddresses || []
     };

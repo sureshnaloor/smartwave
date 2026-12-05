@@ -13,15 +13,15 @@ const FeatureCard = ({
   description: string,
   onClick: () => void 
 }) => (
-  <div 
-    className="bg-white rounded-lg shadow-lg p-6 transition-all duration-300 hover:shadow-xl cursor-pointer" 
+  <div
+    className="cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-slate-700 dark:bg-[#121a2b] dark:shadow-none dark:hover:border-slate-500"
     onClick={onClick}
   >
-    <div className="flex items-center mb-4">
-      <Icon className="text-blue-600 text-2xl mr-3" />
-      <h3 className="text-xl font-semibold text-gray-800">{title}</h3>
+    <div className="mb-2 flex items-center gap-2">
+      <Icon className="text-base text-blue-600 dark:text-sky-400" />
+      <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">{title}</h3>
     </div>
-    <p className="text-gray-600">{description}</p>
+    <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{description}</p>
   </div>
 );
 
@@ -192,9 +192,9 @@ export default function UserOverview() {
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">Welcome to SmartWave! Here's what you can do:</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <h2 className="mb-4 text-sm font-medium text-slate-600 dark:text-slate-300">Welcome to SmartWave! Here&apos;s what you can do:</h2>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {featureDetails.map((feature, index) => (
           <FeatureCard 
             key={index} 

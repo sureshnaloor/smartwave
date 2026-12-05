@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { hasRequiredProfileFields, REQUIRED_PROFILE_FIELDS_MESSAGE } from "@/lib/profile-completeness";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import NextLink from "next/link";
 import { getMyDigitalAccess } from "@/app/_actions/digital-access";
 import { Link } from "lucide-react";
 import MarketingAssets from "./MarketingAssets";
@@ -121,6 +122,15 @@ export default function MyProfileSidebar({ profile, userEmail: sessionUserEmail 
             </Button>
           </div>
         )}
+      </div>
+      <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
+        <div className="text-sm font-semibold mb-2 text-gray-900 dark:text-white">Resume & accomplishments</div>
+        <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+          Publish your resume, experience, and highlights. The page is linked from your digital profile and wallet.
+        </p>
+        <NextLink href="/accomplishments" className="text-sm font-medium text-blue-700 dark:text-sky-300">
+          Edit accomplishments
+        </NextLink>
       </div>
       <MarketingAssets profile={profile || ({ userEmail: sessionUserEmail, name: sessionUserEmail ?? "" } as ProfileData)} />
       <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
