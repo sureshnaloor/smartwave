@@ -155,7 +155,7 @@ export default function EmployeeSignInPage() {
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Not a company profile?{" "}
                 <Link href="/auth/signin" className="text-blue-600 hover:text-blue-500 dark:text-blue-400 font-medium">
-                  Sign in with Google
+                  Sign in with Google or LinkedIn
                 </Link>
               </p>
             </div>

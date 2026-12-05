@@ -10,7 +10,8 @@ import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { getMyDigitalAccess } from "@/app/_actions/digital-access";
-import { Link } from "lucide-react";
+import type { DigitalAccessState } from "@/lib/digital-access";
+import { Crown, LayoutGrid, Link, Lock } from "lucide-react";
 import MarketingAssets from "./MarketingAssets";
 
 type Props = {
@@ -22,19 +23,21 @@ type Props = {
 export default function MyProfileSidebar({ profile, userEmail: sessionUserEmail }: Props) {
   const [isGeneratingUrl, setIsGeneratingUrl] = useState(false);
   const [initialShortUrl, setInitialShortUrl] = useState(profile?.shorturl);
-  const [sensitiveLocked, setSensitiveLocked] = useState(false);
+  const [access, setAccess] = useState<DigitalAccessState | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     getMyDigitalAccess()
-      .then((access) => {
-        if (!cancelled) setSensitiveLocked(Boolean(access?.locked));
+      .then((result) => {
+        if (!cancelled) setAccess(result);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const sensitiveLocked = Boolean(access?.locked);
 
   const isProfileComplete = hasRequiredProfileFields(profile);
 
@@ -123,14 +126,96 @@ export default function MyProfileSidebar({ profile, userEmail: sessionUserEmail 
           </div>
         )}
       </div>
-      <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
-        <div className="text-sm font-semibold mb-2 text-gray-900 dark:text-white">Resume & accomplishments</div>
-        <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
-          Publish your resume, experience, and highlights. The page is linked from your digital profile and wallet.
-        </p>
-        <NextLink href="/accomplishments" className="text-sm font-medium text-blue-700 dark:text-sky-300">
-          Edit accomplishments
-        </NextLink>
+      <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 space-y-3">
+        <div>
+          <div className="text-sm font-semibold text-gray-900 dark:text-white">
+            Resume &amp; accomplishments
+          </div>
+          <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
+            All extra profile sections not on your digital card (about, skills, past work, projects,
+            education, certificates, capabilities, references, honors, volunteer, publications)
+            appear on your personal Resume &amp; Accomplishments page.
+          </p>
+        </div>
+
+        {access?.resumePhase === "trial" && (
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-950 dark:border-amber-800/80 dark:bg-amber-950/35 dark:text-amber-100">
+            <p className="font-semibold">
+              14-day trial ({access.daysLeft}d left) · Drag-and-drop layout unlocks with paid
+              membership.
+            </p>
+            <p className="mt-1">
+              Upgrade within 30 days after your trial expires or your Resume &amp; Accomplishments
+              data will be removed and the page disabled.
+            </p>
+          </div>
+        )}
+
+        {access?.resumePhase === "grace" && (
+          <div className="rounded-md border border-red-200 bg-red-50 p-2.5 text-[11px] leading-relaxed text-red-950 dark:border-red-900 dark:bg-red-950/35 dark:text-red-100">
+            <p className="font-semibold">
+              {access.resumeGraceDaysLeft} days left before Resume data is permanently removed.
+            </p>
+            <NextLink
+              href="/profile?section=pricing"
+              className="mt-1 inline-block font-semibold underline"
+            >
+              Upgrade to paid membership →
+            </NextLink>
+          </div>
+        )}
+
+        {access?.resumePhase === "purged" ? (
+          <div className="rounded-md border border-red-200 bg-red-50 p-2.5 text-[11px] leading-relaxed text-red-950 dark:border-red-900 dark:bg-red-950/35 dark:text-red-100">
+            <p className="font-semibold">Page unavailable on free plan.</p>
+            <p className="mt-1">
+              The 30-day post-trial grace window ended and Resume data was removed. Upgrade to
+              restore this feature.
+            </p>
+            <NextLink
+              href="/profile?section=pricing"
+              className="mt-1.5 inline-block font-semibold underline"
+            >
+              Upgrade now →
+            </NextLink>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+            {activeShortUrl && (
+              <NextLink
+                href={`/accomplishments/${activeShortUrl}`}
+                className="text-blue-700 hover:underline dark:text-sky-300"
+              >
+                View page
+              </NextLink>
+            )}
+            <NextLink
+              href="/accomplishments"
+              className="text-blue-700 hover:underline dark:text-sky-300"
+            >
+              Edit highlights
+            </NextLink>
+            {activeShortUrl && (
+              <NextLink
+                href={`/accomplishments/${activeShortUrl}?customize=1`}
+                className="inline-flex items-center gap-1 text-blue-700 hover:underline dark:text-sky-300"
+              >
+                {access?.isPaid ? (
+                  <>
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                    Customize layout
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3 w-3 text-amber-500" />
+                    Customize layout
+                    <Crown className="h-3 w-3 text-amber-500" />
+                  </>
+                )}
+              </NextLink>
+            )}
+          </div>
+        )}
       </div>
       <MarketingAssets profile={profile || ({ userEmail: sessionUserEmail, name: sessionUserEmail ?? "" } as ProfileData)} />
       <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">

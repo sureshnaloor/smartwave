@@ -35,7 +35,12 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'googleusercontent.com',
         pathname: '/**',
-      }
+      },
+      {
+        protocol: 'https',
+        hostname: 'media.licdn.com',
+        pathname: '/**',
+      },
     ],
   },
   experimental: {

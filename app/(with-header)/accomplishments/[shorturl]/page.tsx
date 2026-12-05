@@ -4,12 +4,14 @@ import { getServerSession } from "next-auth/next";
 import { getProfileByShortUrl } from "@/app/_actions/profile";
 import { authOptions } from "@/lib/auth";
 import { normalizeAccomplishments } from "@/lib/accomplishments";
-import AccomplishmentsView from "@/components/accomplishments/accomplishments-view";
-import ProfessionalPublic from "@/components/accomplishments/professional-public";
 import { normalizeProfessional } from "@/lib/professional-profile";
+import { getDigitalAccess } from "@/lib/digital-access";
+import { normalizeResumeLayout } from "@/lib/resume-layout";
+import ResumePageClient from "@/components/accomplishments/resume-page-client";
 
 type PageProps = {
   params: { shorturl: string };
+  searchParams?: { customize?: string };
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -21,28 +23,43 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function AccomplishmentsPage({ params }: PageProps) {
+export default async function AccomplishmentsPage({ params, searchParams }: PageProps) {
   const profile = await getProfileByShortUrl(params.shorturl);
   if (!profile) notFound();
 
-  const session = await getServerSession(authOptions);
-  const isOwner = session?.user?.email?.toLowerCase() === profile.userEmail;
+  const [session, access] = await Promise.all([
+    getServerSession(authOptions),
+    getDigitalAccess(profile.userEmail),
+  ]);
+
+  const isOwner =
+    Boolean(session?.user?.email) &&
+    session?.user?.email?.toLowerCase() === profile.userEmail?.toLowerCase();
   const name = profile.name || [profile.firstName, profile.lastName].filter(Boolean).join(" ");
 
   return (
-    <>
-    <AccomplishmentsView
+    <ResumePageClient
       isOwner={isOwner}
-      accomplishments={normalizeAccomplishments(profile.accomplishments)}
+      initialCustomize={searchParams?.customize === "1"}
+      access={access}
+      accomplishments={normalizeAccomplishments(
+        access.resumePhase === "purged" ? undefined : profile.accomplishments
+      )}
+      professional={normalizeProfessional(
+        access.resumePhase === "purged" ? undefined : profile.professional
+      )}
+      initialLayout={normalizeResumeLayout(profile.resumeLayout)}
       profile={{
         name,
         title: profile.title || "",
         company: profile.company || "",
         photo: profile.photo || "",
+        companyLogo: profile.companyLogo || "",
         shorturl: profile.shorturl || params.shorturl,
+        birthday: profile.birthday || "",
+        website: profile.website || "",
+        youtube: profile.youtube || "",
       }}
     />
-    <ProfessionalPublic professional={normalizeProfessional(profile.professional)} />
-    </>
   );
 }

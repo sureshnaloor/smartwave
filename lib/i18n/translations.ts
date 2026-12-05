@@ -112,7 +112,7 @@ const en = {
   'process.subtitle': 'Create, share, and manage your professional digital identity in four simple steps',
   'process.step1Title': 'Sign Up',
   'process.step1Desc':
-    'Create your account via Google or LinkedIn (coming soon) and build your digital profile in minutes.',
+    'Create your account via Google or LinkedIn and build your digital profile in minutes.',
   'process.step2Title': 'Share Anywhere',
   'process.step2Desc':
     'Get a personalized link to share your profile with anyone, anywhere - completely free forever.',
@@ -625,7 +625,7 @@ const ar: Record<TranslationKey, string> = {
   'process.title': 'كيف تعمل SmartWave',
   'process.subtitle': 'أنشئ وشارك وأدر هويتك الرقمية المهنية في أربع خطوات بسيطة',
   'process.step1Title': 'أنشئ حسابك',
-  'process.step1Desc': 'أنشئ حسابك عبر Google أو LinkedIn (قريبًا) وابنِ ملفك الرقمي في دقائق.',
+  'process.step1Desc': 'أنشئ حسابك عبر Google أو LinkedIn وابنِ ملفك الرقمي في دقائق.',
   'process.step2Title': 'شارك في أي مكان',
   'process.step2Desc': 'احصل على رابط شخصي لمشاركة ملفك مع أي شخص وفي أي مكان — مجانًا للأبد.',
   'process.step3Title': 'عدّل وحدّث',

@@ -247,7 +247,7 @@ export async function verifyPayment(formData: FormData) {
         if (email) {
           await db.collection('profiles').updateOne(
             { userEmail: email },
-            { $set: { isPremium: true, updatedAt: new Date() } }
+            { $set: { isPremium: true, updatedAt: new Date() }, $unset: { resumeDataPurgedAt: '' } }
           );
           try {
             const { getProfile } = await import('@/app/_actions/profile');

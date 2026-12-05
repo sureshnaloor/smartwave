@@ -5,6 +5,8 @@ import clientPromise from '@/lib/mongodb';
 import { getAdminUsersCollection } from '@/lib/admin/db';
 import type { AccomplishmentsData } from '@/lib/accomplishments';
 import { normalizeProfessional } from '@/lib/professional-profile';
+import type { ResumeLayoutConfig } from '@/lib/resume-layout';
+import { getDigitalAccess } from '@/lib/digital-access';
 
 export type ProfileData = {
   _id?: ObjectId;
@@ -51,6 +53,8 @@ export type ProfileData = {
   shorturl?: string;
   accomplishments?: AccomplishmentsData;
   professional?: import("@/lib/professional-profile").ProfessionalProfile;
+  resumeLayout?: ResumeLayoutConfig;
+  resumeDataPurgedAt?: Date | string;
   /** When set, profile is owned by company admin; only admin can edit/delete */
   createdByAdminId?: ObjectId;
 }
@@ -71,13 +75,29 @@ export async function saveProfile(data: Partial<ProfileData>, userEmail: string)
     const db = client.db(process.env.MONGODB_DB || "smartwave");
     const now = new Date();
     const normalizedEmail = userEmail.toLowerCase().trim();
+    const access = await getDigitalAccess(normalizedEmail);
+    const isPurgedFreeUser = access.resumePhase === "purged";
+
+    // Exclude professional/resume fields if user's 30-day post-trial retention window has expired
+    const {
+      professional: incomingProfessional,
+      accomplishments: incomingAccomplishments,
+      resumeLayout: incomingResumeLayout,
+      ...restData
+    } = data;
 
     // Ensure userEmail is included in profileData
     const profileData = {
-      ...data,
+      ...restData,
       userEmail: normalizedEmail,
       updatedAt: now,
-      ...(data.professional ? { professional: normalizeProfessional(data.professional) } : {}),
+      ...(!isPurgedFreeUser && incomingProfessional
+        ? { professional: normalizeProfessional(incomingProfessional) }
+        : {}),
+      ...(!isPurgedFreeUser && incomingAccomplishments
+        ? { accomplishments: incomingAccomplishments }
+        : {}),
+      ...(access.isPaid && incomingResumeLayout ? { resumeLayout: incomingResumeLayout } : {}),
     };
 
     const existingProfile = await db.collection('profiles').findOne({ userEmail: normalizedEmail });
@@ -106,6 +126,10 @@ export async function saveProfile(data: Partial<ProfileData>, userEmail: string)
     try {
       const updatedProfile = await getProfile(normalizedEmail);
       if (updatedProfile) {
+        if (updatedProfile.shorturl) {
+          revalidatePath(`/publicprofile/${updatedProfile.shorturl}`);
+          revalidatePath(`/accomplishments/${updatedProfile.shorturl}`);
+        }
         // Google Wallet update (404 is normal if user hasn't added the pass yet)
         const { updateGoogleWalletObject } = await import('@/lib/wallet/google');
         await updateGoogleWalletObject(updatedProfile).catch(() => {});

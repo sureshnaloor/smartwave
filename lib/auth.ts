@@ -1,8 +1,19 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
+import LinkedInProvider from "next-auth/providers/linkedin";
 import adapter from "@/lib/mongodbAdapter";
 import { compare } from "bcrypt";
+
+interface LinkedInOIDCProfile {
+  sub: string;
+  name?: string;
+  given_name?: string;
+  family_name?: string;
+  email?: string;
+  email_verified?: boolean;
+  picture?: string;
+}
 
 // Ensure we have a secret for JWT signing
 if (!process.env.NEXTAUTH_SECRET) {
@@ -28,6 +39,38 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      allowDangerousEmailAccountLinking: true,
+    }),
+    // LinkedIn OAuth (OpenID Connect)
+    LinkedInProvider({
+      clientId: process.env.LINKEDIN_CLIENT_ID!,
+      clientSecret: process.env.LINKEDIN_CLIENT_SECRET!,
+      wellKnown: "https://www.linkedin.com/oauth/.well-known/openid-configuration",
+      authorization: {
+        params: {
+          scope: "openid profile email",
+        },
+      },
+      client: {
+        token_endpoint_auth_method: "client_secret_post",
+      },
+      idToken: true,
+      allowDangerousEmailAccountLinking: true,
+      profile(profile) {
+        const oidcProfile = profile as unknown as LinkedInOIDCProfile;
+        const fullName =
+          oidcProfile.name ||
+          [oidcProfile.given_name, oidcProfile.family_name].filter(Boolean).join(" ") ||
+          oidcProfile.email ||
+          "";
+
+        return {
+          id: oidcProfile.sub,
+          name: fullName,
+          email: oidcProfile.email,
+          image: oidcProfile.picture ?? null,
+        };
+      },
     }),
     // Credentials provider as fallback
     CredentialsProvider({
@@ -85,8 +128,34 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async signIn({ user, account, profile }) {
-      // Allow all Google sign-ins by default
-      if (account?.provider === "google") {
+      if (account?.provider === "google" || account?.provider === "linkedin") {
+        if (!user.email) {
+          return false;
+        }
+
+        // Prevent OAuth providers from linking to or accessing company employee accounts
+        try {
+          const { db } = await import("@/lib/mongodb").then((mod) =>
+            mod.connectToDatabase()
+          );
+          const existingUser = await db.collection("users").findOne({
+            email: user.email.toLowerCase(),
+          });
+
+          if ((existingUser as { role?: string } | null)?.role === "employee") {
+            return "/auth/signin?error=OAuthAccountNotLinked";
+          }
+
+          const emailVerified = (profile as { email_verified?: boolean } | undefined)
+            ?.email_verified;
+          if (existingUser && emailVerified === false) {
+            return "/auth/signin?error=OAuthAccountNotLinked";
+          }
+        } catch (error) {
+          console.error("Error verifying account during OAuth sign-in:", error);
+          return false;
+        }
+
         return true;
       }
 

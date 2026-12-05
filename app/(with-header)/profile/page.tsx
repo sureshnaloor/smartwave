@@ -207,7 +207,7 @@ export default function ProfilePage() {
               <CardDescription>Manage your account settings and preferences.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Google Account Information */}
+              {/* Connected Account Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Account Information</h3>
                 <div className="flex items-center gap-4">
@@ -218,10 +218,18 @@ export default function ProfilePage() {
                   <div className="space-y-1">
                     <p className="font-medium">{session?.user?.name}</p>
                     <p className="text-sm text-gray-500">{session?.user?.email}</p>
-                    <p className="text-xs text-gray-400">Google Account</p>
+                    <p className="text-xs text-gray-400">
+                      {session?.user?.provider === 'linkedin'
+                        ? 'LinkedIn Account'
+                        : session?.user?.provider === 'google'
+                          ? 'Google Account'
+                          : session?.user?.provider === 'credentials'
+                            ? 'Company Account'
+                            : 'Connected Account'}
+                    </p>
                   </div>
-                      </div>
-                    </div>
+                </div>
+              </div>
                     
               {/* Theme Preferences */}
               <div className="space-y-4">
