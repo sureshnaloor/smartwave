@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { getProfileByShortUrl } from "@/app/_actions/profile";
@@ -7,6 +8,7 @@ import { normalizeAccomplishments } from "@/lib/accomplishments";
 import { normalizeProfessional } from "@/lib/professional-profile";
 import { getDigitalAccess } from "@/lib/digital-access";
 import { normalizeResumeLayout } from "@/lib/resume-layout";
+import { recordAnalyticsEvent } from "@/lib/analytics";
 import ResumePageClient from "@/components/accomplishments/resume-page-client";
 
 type PageProps = {
@@ -36,6 +38,20 @@ export default async function AccomplishmentsPage({ params, searchParams }: Page
     Boolean(session?.user?.email) &&
     session?.user?.email?.toLowerCase() === profile.userEmail?.toLowerCase();
   const name = profile.name || [profile.firstName, profile.lastName].filter(Boolean).join(" ");
+
+  if (!isOwner && access.resumePhase !== "purged") {
+    const reqHeaders = headers();
+    void recordAnalyticsEvent({
+      ownerEmail: profile.userEmail,
+      ownerShortUrl: profile.shorturl || params.shorturl,
+      eventType: "resume_visit",
+      visitorEmail: session?.user?.email,
+      visitorId: (session?.user as { id?: string } | undefined)?.id,
+      ip: reqHeaders.get("x-forwarded-for") || reqHeaders.get("x-real-ip"),
+      userAgent: reqHeaders.get("user-agent"),
+      country: reqHeaders.get("x-vercel-ip-country"),
+    });
+  }
 
   return (
     <ResumePageClient

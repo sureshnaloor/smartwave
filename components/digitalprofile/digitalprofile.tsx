@@ -199,6 +199,15 @@ export function DigitalProfile({ profileData, sensitiveLocked = false }: Digital
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
+
+      if (profileData.shorturl) {
+        fetch('/api/analytics/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ shorturl: profileData.shorturl, eventType: 'vcard_download' }),
+          keepalive: true,
+        }).catch(() => {});
+      }
     } catch (error) {
       // console.error('Error generating vCard:', error);
     }

@@ -16,7 +16,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import {
   Menu, X, DollarSign, ShoppingBag,
   BookOpen, IdCard, Globe, LayoutDashboard,
-  ExternalLink, ChevronDown, Bell, Ticket
+  ExternalLink, ChevronDown, Bell, Ticket, BarChart3
 } from 'lucide-react';
 import AboutDropdown from './AboutDropdown';
 import { Button } from "@/components/ui/button";
@@ -44,27 +44,28 @@ export default function Header() {
     { name: t('nav.pricing'), href: isAuthenticated ? '/profile?section=pricing' : '/#pricing', icon: DollarSign, show: !isCorporateEmployee },
     { name: t('nav.passes'), href: '/passes', icon: Ticket, show: isAuthenticated },
     { name: t('nav.editProfile'), href: '/myprofile', icon: IdCard, show: isAuthenticated },
+    { name: t('nav.analytics'), href: '/analytics', icon: BarChart3, show: isAuthenticated },
     { name: t('nav.guideMe'), href: '/guide-me', icon: BookOpen, show: isAuthenticated && !isCorporateEmployee },
   ];
 
   return (
     <>
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 pointer-events-none px-4 ${isScrolled ? 'pt-4' : 'pt-6'}`}>
+      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 pointer-events-none px-3 sm:px-4 ${isScrolled ? 'pt-3' : 'pt-4'}`}>
         <nav className={`
-          mx-auto max-w-7xl pointer-events-auto
-          transition-all duration-500 ease-in-out
+          mx-auto max-w-7xl w-full pointer-events-auto
+          transition-all duration-300 ease-in-out
           ${isScrolled
-            ? 'bg-white/70 dark:bg-black/70 backdrop-blur-2xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] border border-white/20 dark:border-white/10 py-2'
-            : 'bg-white/40 dark:bg-black/40 backdrop-blur-md border border-white/10 dark:border-white/5 py-4'
+            ? 'bg-white/85 dark:bg-slate-950/80 backdrop-blur-xl shadow-[0_8px_28px_rgba(15,23,42,0.10)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)] border border-slate-200/80 dark:border-white/10 py-1.5'
+            : 'bg-white/75 dark:bg-slate-950/70 backdrop-blur-xl shadow-[0_4px_20px_rgba(15,23,42,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] border border-slate-200/70 dark:border-white/10 py-2'
           }
-          rounded-[2rem] px-6 flex items-center justify-between
+          rounded-full px-3.5 lg:px-5 flex items-center justify-between gap-2
         `}>
-          {/* Logo Section */}
-          <div className="flex items-center gap-8">
-            <Logo size={32} />
+          {/* Logo + Primary Navigation */}
+          <div className="flex items-center gap-3 xl:gap-5 min-w-0">
+            <Logo size={28} className="shrink-0" />
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
               {navLinks.filter(link => link.show).map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -72,65 +73,70 @@ export default function Header() {
                     key={link.href}
                     href={link.href}
                     className={`
-                      relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-300
+                      group relative flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full
+                      text-[13px] font-medium tracking-[-0.01em] whitespace-nowrap shrink-0
+                      transition-all duration-200
                       ${isActive
-                        ? 'bg-smart-teal text-white shadow-[0_4px_15px_rgba(0,212,170,0.3)]'
-                        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-smart-teal'
+                        ? 'text-teal-700 dark:text-teal-300 ring-1 ring-smart-teal/30'
+                        : 'text-slate-500 dark:text-slate-300/85 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.07]'
                       }
                     `}
                   >
-                    <link.icon className={`h-4 w-4 ${isActive ? 'text-white' : 'group-hover:text-smart-teal'}`} />
+                    <link.icon
+                      className={`h-3.5 w-3.5 shrink-0 stroke-[1.75] transition-colors ${
+                        isActive
+                          ? 'text-teal-600 dark:text-teal-300'
+                          : 'text-slate-400 dark:text-slate-400/90 group-hover:text-smart-teal'
+                      }`}
+                    />
                     <span>{link.name}</span>
                     {isActive && (
                       <motion.div
                         layoutId="nav-active"
-                        className="absolute inset-0 bg-smart-teal rounded-full -z-10"
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                        className="absolute inset-0 bg-smart-teal/15 dark:bg-smart-teal/15 rounded-full -z-10"
+                        transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
                       />
                     )}
                   </Link>
                 );
               })}
+
+              <AboutDropdown />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Center Dropdown (Hidden on Mobile) */}
-            <div className="hidden md:block">
-              <AboutDropdown />
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2">
-              {isAuthenticated && itemCount > 0 && !isCorporateEmployee && (
-                <Link href="/cart" className="relative group">
-                  <Button
-                    className="sw-btn-primary animate-breathe-x h-10 px-4 flex items-center justify-center"
-                    size="sm"
-                  >
-                    <ShoppingBag className="h-4 w-4 mr-2" />
-                    <span>Checkout ({itemCount})</span>
-                  </Button>
-                </Link>
-              )}
-
-              <div className="hidden md:flex items-center gap-2 border-l border-gray-200 dark:border-white/10 pl-3 ml-1">
-                <NotificationBell />
-                <div className="w-px h-6 bg-gray-200 dark:bg-white/10 mx-1"></div>
-                <LanguageToggle />
-                <ThemeToggle />
-                <Avatar />
-                <AuthButton />
-              </div>
-
-              {/* Mobile Menu Toggle */}
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="lg:hidden p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors text-gray-700 dark:text-gray-200"
+          {/* Right Utility Controls */}
+          <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
+            {isAuthenticated && itemCount > 0 && !isCorporateEmployee && (
+              <Link
+                href="/cart"
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 xl:px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 bg-smart-teal/15 hover:bg-smart-teal/25 text-teal-700 dark:text-teal-300 border border-smart-teal/30 transition-colors"
+                title={`Checkout (${itemCount})`}
               >
-                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
+                <ShoppingBag className="h-3.5 w-3.5 stroke-[1.75] shrink-0" />
+                <span className="hidden xl:inline">Checkout</span>
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-smart-teal/25 dark:bg-smart-teal/30 text-[11px] font-semibold text-teal-800 dark:text-teal-200">
+                  {itemCount}
+                </span>
+              </Link>
+            )}
+
+            <div className="hidden md:flex items-center gap-1.5 xl:gap-2 border-l border-slate-200/80 dark:border-white/10 pl-2 xl:pl-2.5 shrink-0">
+              <NotificationBell />
+              <LanguageToggle />
+              <ThemeToggle />
+              <Avatar />
+              <AuthButton />
             </div>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="lg:hidden p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-slate-500 dark:text-slate-300 shrink-0"
+              aria-label="Toggle navigation menu"
+            >
+              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </nav>
       </header>
@@ -162,10 +168,13 @@ export default function Header() {
                         }
                       `}
                     >
-                      <link.icon className="h-5 w-5" />
-                      <span className="text-lg">{link.name}</span>
+                      <link.icon className="h-4 w-4 text-slate-400" />
+                      <span className="text-base font-medium">{link.name}</span>
                     </Link>
                   ))}
+                  <div className="px-2 pt-1">
+                    <AboutDropdown />
+                  </div>
                 </div>
 
                 <div className="border-t border-gray-100 dark:border-white/5 pt-6">

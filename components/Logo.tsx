@@ -58,12 +58,12 @@ export default function Logo({
   className?: string;
 }) {
   return (
-    <Link href={href} className={`group flex items-center gap-2 no-underline ${className}`} dir="ltr">
-      <div className="transition-transform duration-300 group-hover:scale-110">
+    <Link href={href} className={`group flex items-center gap-2 shrink-0 whitespace-nowrap no-underline ${className}`} dir="ltr">
+      <div className="shrink-0 transition-transform duration-300 group-hover:scale-105">
         <LogoMark size={size} />
       </div>
       {withWordmark && (
-        <span className="text-xl font-bold tracking-tight text-gray-900 dark:text-white group-hover:text-smart-teal transition-colors">
+        <span className="text-lg font-semibold tracking-tight text-slate-800 dark:text-slate-100 group-hover:text-smart-teal transition-colors">
           SmartWave
         </span>
       )}

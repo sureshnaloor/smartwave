@@ -1,9 +1,13 @@
+import { headers } from "next/headers"
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
 import { getProfileByShortUrl } from "@/app/_actions/profile"
 import { notFound } from "next/navigation"
 import { DigitalProfile } from "@/components/digitalprofile/digitalprofile"
 import { ensureLockedWalletPush, getDigitalAccess } from "@/lib/digital-access"
 import { redactProfile } from "@/lib/profile-redaction"
 import TrialLockedNotice from "@/components/trial/TrialLockedNotice"
+import { recordAnalyticsEvent } from "@/lib/analytics"
 
 export default async function PublicProfilePage({
   params,
@@ -16,7 +20,23 @@ export default async function PublicProfilePage({
     notFound()
   }
 
-  const access = await getDigitalAccess(profile.userEmail)
+  const [access, session] = await Promise.all([
+    getDigitalAccess(profile.userEmail),
+    getServerSession(authOptions),
+  ])
+
+  const reqHeaders = headers()
+  void recordAnalyticsEvent({
+    ownerEmail: profile.userEmail,
+    ownerShortUrl: profile.shorturl || params.shorturl,
+    eventType: "profile_visit",
+    visitorEmail: session?.user?.email,
+    visitorId: (session?.user as { id?: string } | undefined)?.id,
+    ip: reqHeaders.get("x-forwarded-for") || reqHeaders.get("x-real-ip"),
+    userAgent: reqHeaders.get("user-agent"),
+    country: reqHeaders.get("x-vercel-ip-country"),
+  })
+
   if (access.locked) {
     void ensureLockedWalletPush(profile.userEmail)
   }

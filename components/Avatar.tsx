@@ -1,6 +1,6 @@
 'use client';
 
-import { User, ShoppingCart, Package, LogOut, Globe } from 'lucide-react';
+import { User, ShoppingCart, Package, LogOut, Globe, BarChart3 } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -21,6 +21,10 @@ export default function Avatar() {
   
   const handleProfileClick = () => {
     router.push('/profile');
+  };
+
+  const handleAnalyticsClick = () => {
+    router.push('/analytics');
   };
 
   const handleCartClick = () => {
@@ -68,9 +72,9 @@ export default function Avatar() {
       <DropdownMenuTrigger asChild>
         {session.user.image ? (
           <button
-            className="w-8 h-8 rounded-full overflow-hidden
-              hover:animate-wiggle cursor-pointer
-              transition-transform duration-200"
+            className="w-8 h-8 shrink-0 rounded-full overflow-hidden ring-1 ring-slate-200/80 dark:ring-white/15
+              hover:ring-smart-teal/60 cursor-pointer
+              transition-all duration-200"
             aria-label="User menu"
           >
             <Image
@@ -78,18 +82,18 @@ export default function Avatar() {
               alt={session.user.name || 'User avatar'}
               width={32}
               height={32}
-              className="object-cover"
+              className="w-full h-full object-cover"
             />
           </button>
         ) : (
           <button
-            className="w-8 h-8 rounded-full bg-red-100 
+            className="w-8 h-8 shrink-0 rounded-full bg-slate-100 dark:bg-white/10 ring-1 ring-slate-200/80 dark:ring-white/15
               flex items-center justify-center
-              hover:animate-wiggle cursor-pointer
-              transition-transform duration-200"
+              hover:ring-smart-teal/60 cursor-pointer
+              transition-all duration-200"
             aria-label="User menu"
           >
-            <span className="text-sm font-medium flex">
+            <span className="text-xs font-semibold flex">
               <span className={textColors[colorIndex1]}>{chars[0]}</span>
               <span className={textColors[colorIndex2]}>{chars[1]}</span>
             </span>
@@ -115,6 +119,10 @@ export default function Avatar() {
         <DropdownMenuItem onClick={handleProfileClick} className="cursor-pointer">
           <User className="mr-2 h-4 w-4" />
           <span>Profile</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleAnalyticsClick} className="cursor-pointer">
+          <BarChart3 className="mr-2 h-4 w-4" />
+          <span>Analytics</span>
         </DropdownMenuItem>
         {!isCorporateEmployee && (
           <>

@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import { getMyDigitalAccess } from "@/app/_actions/digital-access";
 import type { DigitalAccessState } from "@/lib/digital-access";
-import { Crown, LayoutGrid, Link, Lock } from "lucide-react";
+import { BarChart3, Crown, LayoutGrid, Link, Lock } from "lucide-react";
 import MarketingAssets from "./MarketingAssets";
 
 type Props = {
@@ -216,6 +216,30 @@ export default function MyProfileSidebar({ profile, userEmail: sessionUserEmail 
             )}
           </div>
         )}
+      </div>
+      <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 space-y-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+            <BarChart3 className="h-4 w-4 text-smart-teal" />
+            Profile Analytics
+          </div>
+          {!access?.isPaid && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              <Crown className="h-3 w-3 text-amber-500" />
+              Paid
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-gray-600 dark:text-gray-400">
+          See profile &amp; resume visits, Apple/Google Wallet adds, mutual exchanges with event
+          matches, and visitor companies &amp; industries.
+        </p>
+        <NextLink
+          href="/analytics"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 hover:underline dark:text-sky-300"
+        >
+          {access?.isPaid ? "Open Analytics →" : "View Analytics (Paid) →"}
+        </NextLink>
       </div>
       <MarketingAssets profile={profile || ({ userEmail: sessionUserEmail, name: sessionUserEmail ?? "" } as ProfileData)} />
       <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">

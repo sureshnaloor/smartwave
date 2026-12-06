@@ -1,14 +1,16 @@
 
 import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
+import { ObjectId } from "mongodb";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getProfile, getProfileByShortUrl, generateAndUpdateShortUrl } from "@/app/_actions/profile";
 import { generateApplePass } from "@/lib/wallet/apple";
 import { generateGoogleWalletUrl, updateGoogleWalletObject } from "@/lib/wallet/google";
 import { getPassById } from "@/lib/wallet/pass-helper";
-
-// ... existing imports ...
+import { recordAnalyticsEvent } from "@/lib/analytics";
+import { getBearerUser, verifyMobileToken } from "@/lib/mobile-auth";
+import { connectToDatabase } from "@/lib/mongodb";
 
 export async function GET(
     req: NextRequest,
@@ -18,23 +20,26 @@ export async function GET(
         const { searchParams } = new URL(req.url);
         const shorturl = searchParams.get("shorturl");
         const passId = searchParams.get("passId");
+        const queryToken = searchParams.get("token");
+
+        // Resolve logged-in visitor (NextAuth cookie or mobile Bearer/query token)
+        const session = await getServerSession(authOptions);
+        const mobileUser =
+            getBearerUser(req.headers.get("authorization")) ||
+            (queryToken ? verifyMobileToken(queryToken) : null);
+        const visitorEmail = session?.user?.email || mobileUser?.email || null;
+        const visitorId =
+            (session?.user as { id?: string } | undefined)?.id || mobileUser?.id || null;
 
         let profile = null;
 
         if (shorturl) {
             profile = await getProfileByShortUrl(shorturl);
         } else {
-            const session = await getServerSession(authOptions);
-            const email = session?.user?.email;
-
-            // If no session and no shorturl, we can't identify the user.
-            // But if passId is provided, maybe we require login? 
-            // The user said "users will have option... click add to wallet".
-            // So they are likely logged in.
-            if (!email) {
+            if (!visitorEmail) {
                 return new NextResponse("Unauthorized", { status: 401 });
             }
-            profile = await getProfile(email);
+            profile = await getProfile(visitorEmail);
         }
 
         if (!profile) {
@@ -51,8 +56,7 @@ export async function GET(
 
         // Ensure user has a short URL before generating wallet pass (legacy check, keep it)
         if (!profile.shorturl) {
-            const session = await getServerSession(authOptions);
-            const userEmail = profile.userEmail || session?.user?.email;
+            const userEmail = profile.userEmail || visitorEmail;
             if (userEmail) {
                 const result = await generateAndUpdateShortUrl(userEmail);
                 if (result.success && result.shorturl) {
@@ -62,6 +66,40 @@ export async function GET(
         }
 
         const type = params.type;
+
+        // Track wallet additions (for both profile cards and mutual contact exchange detection)
+        if ((type === "apple" || type === "google") && shorturl && profile.userEmail) {
+            await recordAnalyticsEvent({
+                ownerEmail: profile.userEmail,
+                ownerShortUrl: profile.shorturl || shorturl,
+                eventType: "wallet_add",
+                walletPlatform: type,
+                visitorEmail,
+                visitorId,
+                ip: req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip"),
+                userAgent: req.headers.get("user-agent"),
+                country: req.headers.get("x-vercel-ip-country"),
+                passId,
+            });
+        }
+
+        // Mark event pass membership as added to wallet when downloading an event pass
+        if ((type === "apple" || type === "google") && passId && visitorEmail && ObjectId.isValid(passId)) {
+            try {
+                const { db } = await connectToDatabase();
+                const escaped = visitorEmail.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                await db.collection("user_pass_memberships").updateOne(
+                    {
+                        passId: new ObjectId(passId),
+                        userEmail: { $regex: new RegExp(`^${escaped}$`, "i") },
+                        status: "approved",
+                    },
+                    { $set: { addedToWallet: true, walletAddedAt: new Date() } }
+                );
+            } catch {
+                // Non-blocking
+            }
+        }
 
         if (type === "apple") {
             try {
