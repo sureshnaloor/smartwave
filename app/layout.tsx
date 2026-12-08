@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, Outfit, Plus_Jakarta_Sans, Cairo } from "next/font/google";
+import { Inter, Space_Grotesk, Outfit, Plus_Jakarta_Sans, Cairo, Lora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import './styles/animations.css';
 import { Providers } from "./providers";
@@ -10,6 +10,8 @@ const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-headi
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-display" });
 const plusJakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body-fallback" });
 const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-arabic" });
+const lora = Lora({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-serif" });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "Smartwave",
@@ -23,7 +25,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${outfit.variable} ${plusJakarta.variable} ${cairo.variable} font-body`}>
+      <body className={`${inter.variable} ${spaceGrotesk.variable} ${outfit.variable} ${plusJakarta.variable} ${cairo.variable} ${lora.variable} ${jetbrainsMono.variable} font-body`}>
         <Providers>
           {children}
           <Script

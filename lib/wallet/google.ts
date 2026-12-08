@@ -5,6 +5,12 @@ import { ProfileData } from "@/app/_actions/profile";
 import { AdminPass } from "@/lib/admin/pass";
 import { getDigitalAccess } from "@/lib/digital-access";
 import { redactProfile } from "@/lib/profile-redaction";
+import {
+    buildAccomplishmentsUrl,
+    buildPublicProfileUrl,
+    normalizeBaseUrl,
+    resolveWalletBaseUrl,
+} from "@/lib/wallet/urls";
 
 function getCredentials() {
     const issuerId = process.env.GOOGLE_WALLET_ISSUER_ID;
@@ -33,7 +39,7 @@ function getCredentials() {
 
 async function createWalletObject(user: ProfileData, issuerId: string, passData?: AdminPass, baseUrl?: string) {
     const classId = process.env.GOOGLE_WALLET_CLASS_ID || "SmartWaveGenericClass";
-    const appBaseUrl = baseUrl || "https://www.smartwave.name";
+    const appBaseUrl = normalizeBaseUrl(baseUrl);
 
     // Ensure we have a stable ID. Use MongoDB ID if available.
     const userIdentifier = user._id?.toString() || Buffer.from(user.userEmail).toString('hex').substring(0, 12);
@@ -117,7 +123,8 @@ async function createWalletObject(user: ProfileData, issuerId: string, passData?
     }
 
     // Default: Business Card
-    const profileUrl = user.shorturl ? `${appBaseUrl}/publicprofile/${user.shorturl}` : `${appBaseUrl}/profile/${user.userEmail}`;
+    const profileUrl = buildPublicProfileUrl(appBaseUrl, user.shorturl) || appBaseUrl;
+    const accomplishmentsUrl = buildAccomplishmentsUrl(appBaseUrl, user.shorturl);
     return {
         id: objectId,
         classId: `${issuerId}.${classId}`,
@@ -163,8 +170,8 @@ async function createWalletObject(user: ProfileData, issuerId: string, passData?
         ],
         linksModuleData: {
             uris: [
-                ...(user.shorturl ? [{
-                    uri: `${appBaseUrl}/accomplishments/${user.shorturl}`,
+                ...(accomplishmentsUrl ? [{
+                    uri: accomplishmentsUrl,
                     description: "Resume & Accomplishments",
                     id: "accomplishments_link"
                 }] : []),
@@ -172,11 +179,6 @@ async function createWalletObject(user: ProfileData, issuerId: string, passData?
                     uri: appBaseUrl,
                     description: "SmartWave Web App (Sign up/Profile)",
                     id: "web_app_link"
-                },
-                {
-                    uri: `${appBaseUrl}/app`,
-                    description: "Get the SmartWave App (Coming Soon)",
-                    id: "phone_app_link"
                 }
             ]
         },
@@ -194,8 +196,7 @@ export async function generateGoogleWalletUrl(user: ProfileData, passData?: Admi
     const { issuerId, serviceAccountEmail, privateKey } = getCredentials();
 
     // Determine the base URL for links and barcodes
-    const baseUrl = process.env.MOBILE_GOOGLE_CALLBACK_BASE
-        || (host ? `${host.includes('localhost') ? 'http' : 'https'}://${host}` : "https://www.smartwave.name");
+    const baseUrl = resolveWalletBaseUrl(host);
 
     const walletObject = await createWalletObject(user, issuerId, passData, baseUrl);
 
@@ -216,8 +217,7 @@ export async function generateGoogleWalletUrl(user: ProfileData, passData?: Admi
 export async function updateGoogleWalletObject(user: ProfileData, passData?: AdminPass, host?: string) {
     try {
         const { issuerId, serviceAccountEmail, privateKey } = getCredentials();
-        const baseUrl = process.env.MOBILE_GOOGLE_CALLBACK_BASE
-            || (host ? `${host.includes('localhost') ? 'http' : 'https'}://${host}` : "https://www.smartwave.name");
+        const baseUrl = resolveWalletBaseUrl(host);
 
         const walletObject = await createWalletObject(user, issuerId, passData, baseUrl);
 

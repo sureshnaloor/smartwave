@@ -76,6 +76,8 @@ const config: Config = {
 				heading: ['var(--font-heading)', 'Inter', 'sans-serif'],
 				body: ['var(--font-body)', 'var(--font-body-fallback)', 'sans-serif'],
 				display: ['var(--font-display)', 'sans-serif'],
+				serif: ['var(--font-serif)', 'Georgia', 'serif'],
+				mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

@@ -6,6 +6,11 @@ import { ProfileData } from "@/app/_actions/profile";
 import { AdminPass } from "@/lib/admin/pass";
 import { getDigitalAccess } from "@/lib/digital-access";
 import { redactProfile } from "@/lib/profile-redaction";
+import {
+    buildAccomplishmentsUrl,
+    buildPublicProfileUrl,
+    resolveWalletBaseUrl,
+} from "@/lib/wallet/urls";
 
 export async function generateApplePass(user: ProfileData, host?: string, passData?: AdminPass) {
     try {
@@ -86,14 +91,9 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
 
         // For production, ALWAYS use www.smartwave.name to avoid redirects from smartwave.name to www.smartwave.name
         // because Apple Wallet strips the Authorization header on redirects.
-        let baseUrl = 'https://www.smartwave.name';
-
-        if (host && host.includes("localhost")) {
-            baseUrl = `http://${host}`;
-        } else if (process.env.NEXTAUTH_URL && !process.env.NEXTAUTH_URL.includes("smartwave.name")) {
-            // Fallback for other environments (preview branches etc)
-            baseUrl = process.env.NEXTAUTH_URL.replace(/\/$/, "");
-        }
+        const baseUrl = resolveWalletBaseUrl(host);
+        const accomplishmentsUrl = buildAccomplishmentsUrl(baseUrl, user.shorturl);
+        const publicProfileUrl = buildPublicProfileUrl(baseUrl, user.shorturl) || baseUrl;
 
         const rawWebServiceURL = `${baseUrl}/api/wallet`;
 
@@ -276,23 +276,24 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
 
             // Back fields
             pass.backFields.push(
-                ...(user.shorturl ? [{
+                ...(accomplishmentsUrl ? [{
                     key: "accomplishments",
                     label: "Resume & Accomplishments",
-                    value: `${baseUrl}/accomplishments/${user.shorturl}`,
+                    value: accomplishmentsUrl,
+                    attributedValue: `<a href="${accomplishmentsUrl}">View Resume &amp; Accomplishments</a>`,
                     dataDetectorTypes: ["PKDataDetectorTypeLink" as const],
                 }] : []),
                 {
                     key: "web_app",
                     label: "Open in Browser",
-                    value: "https://www.smartwave.name",
+                    value: baseUrl,
+                    attributedValue: `<a href="${baseUrl}">${baseUrl}</a>`,
                     dataDetectorTypes: ["PKDataDetectorTypeLink" as const],
                 },
                 {
                     key: "mobile_app",
-                    label: "Get the App · Coming Soon",
-                    value: "https://www.smartwave.name/app",
-                    dataDetectorTypes: ["PKDataDetectorTypeLink" as const],
+                    label: "SmartWave Mobile App",
+                    value: "Coming Soon",
                 },
                 {
                     key: "workEmailBack",
@@ -326,7 +327,7 @@ export async function generateApplePass(user: ProfileData, host?: string, passDa
             // Barcode
             pass.setBarcodes({
                 format: "PKBarcodeFormatQR",
-                message: user.shorturl ? `https://smartwave.name/publicprofile/${user.shorturl}` : `https://smartwave.name/profile/${user.userEmail}`,
+                message: publicProfileUrl,
                 messageEncoding: "iso-8859-1",
                 altText: "Scan to view profile"
             });

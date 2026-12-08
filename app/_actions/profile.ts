@@ -207,35 +207,55 @@ export async function deleteProfile(userEmail: string) {
 }
 
 export async function getProfileByShortUrl(shorturl: string): Promise<ProfileData | null> {
+  let normalized = (shorturl || "").trim();
   try {
-    const client = await clientPromise;
-    const db = client.db(process.env.MONGODB_DB || "smartwave");
-    const profile = await db.collection('profiles').findOne({ shorturl });
-
-    if (!profile) {
-      // console.log(`No profile found for shortURL: ${shorturl}`);
-      return null;
-    }
-
-    // Enrich corporate employee profiles with admin's company info
-    const adminId = profile.createdByAdminId;
-    if (adminId) {
-      const adminColl = await getAdminUsersCollection();
-      const admin = await adminColl.findOne({ _id: new ObjectId(adminId.toString()) });
-      const company = admin?.company;
-      if (company) {
-        if (company.name) profile.company = company.name;
-        if (company.logo) profile.companyLogo = company.logo;
-        if (company.address && !profile.workStreet) profile.workStreet = company.address;
-      }
-    }
-
-    const plain = JSON.parse(JSON.stringify(profile));
-    return plain as ProfileData;
-  } catch (error) {
-    // console.error('Failed to get profile by shortURL:', error);
-    return null;
+    normalized = decodeURIComponent(normalized).trim();
+  } catch {
+    // Keep raw trimmed string if malformed percent-encoding
   }
+  normalized = normalized.replace(/^\/+|\/+$/g, "");
+  if (!normalized) return null;
+
+  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const client = await clientPromise;
+      const db = client.db(process.env.MONGODB_DB || "smartwave");
+      let profile = await db.collection('profiles').findOne({ shorturl: normalized });
+
+      if (!profile) {
+        profile = await db.collection('profiles').findOne({
+          shorturl: { $regex: new RegExp(`^${escaped}$`, 'i') },
+        });
+      }
+
+      if (!profile) {
+        return null;
+      }
+
+      // Enrich corporate employee profiles with admin's company info
+      const adminId = profile.createdByAdminId;
+      if (adminId) {
+        const adminColl = await getAdminUsersCollection();
+        const admin = await adminColl.findOne({ _id: new ObjectId(adminId.toString()) });
+        const company = admin?.company;
+        if (company) {
+          if (company.name) profile.company = company.name;
+          if (company.logo) profile.companyLogo = company.logo;
+          if (company.address && !profile.workStreet) profile.workStreet = company.address;
+        }
+      }
+
+      const plain = JSON.parse(JSON.stringify(profile));
+      return plain as ProfileData;
+    } catch (error) {
+      console.error(`[getProfileByShortUrl] Attempt ${attempt + 1} failed for "${normalized}":`, error);
+      if (attempt === 1) return null;
+    }
+  }
+
+  return null;
 }
 
 export async function generateAndUpdateShortUrl(userEmail: string) {

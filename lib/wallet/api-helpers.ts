@@ -21,7 +21,7 @@ export async function verifyAuthToken(req: NextRequest, serialNumber: string) {
 
 export async function getProfileBySerialNumber(serialNumber: string) {
     const client = await clientPromise;
-    const db = client.db("smartwave");
+    const db = client.db(process.env.MONGODB_DB || "smartwave");
 
 
     // Check if serialNumber is composite (userId_passId)

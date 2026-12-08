@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProfileData, saveProfile } from "@/app/_actions/profile";
 import { useDebouncedSave } from "@/hooks/useDebouncedSave";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
@@ -13,6 +13,19 @@ import { emptyProfessional, normalizeProfessional, ProfessionalProfile } from "@
 
 const AUTOSAVE_DELAY_MS = 2500;
 const PREVIEW_UPDATE_DELAY_MS = 500;
+
+function hasText(...values: Array<string | undefined | null>): boolean {
+  return values.some((value) => typeof value === "string" && value.trim().length > 0);
+}
+
+function hasFilledRecord(items?: Array<Record<string, unknown>>): boolean {
+  if (!Array.isArray(items) || items.length === 0) return false;
+  return items.some((item) =>
+    Object.entries(item).some(
+      ([key, value]) => key !== "id" && typeof value === "string" && value.trim().length > 0
+    )
+  );
+}
 
 type Props = {
   userEmail: string;
@@ -68,6 +81,59 @@ export default function ProfileCard({ userEmail, initialData, onPreviewChange, r
   const pendingSaveRef = useRef<Partial<ProfileData>>({});
   const previewTimerRef = useRef<number | null>(null);
   const isProfileComplete = hasRequiredProfileFields(form);
+
+  const filledSections = useMemo<Record<ProfileSectionId, boolean>>(() => {
+    const prof = form.professional || emptyProfessional();
+    return {
+      contact: hasText(
+        form.mobile,
+        form.workPhone,
+        form.homePhone,
+        form.fax,
+        form.workEmail,
+        form.personalEmail,
+        form.website
+      ),
+      work: hasText(
+        form.workStreet,
+        form.workDistrict,
+        form.workCity,
+        form.workState,
+        form.workZipcode,
+        form.workCountry
+      ),
+      home: hasText(
+        form.homeStreet,
+        form.homeDistrict,
+        form.homeCity,
+        form.homeState,
+        form.homeZipcode,
+        form.homeCountry
+      ),
+      social: hasText(
+        form.linkedin,
+        form.twitter,
+        form.facebook,
+        form.instagram,
+        form.youtube,
+        form.github
+      ),
+      about: hasText(prof.headline, prof.industry, prof.languages, prof.about),
+      skills: prof.skills.some((skill) => skill.trim().length > 0),
+      experience: hasFilledRecord(prof.experience as Array<Record<string, unknown>>),
+      projects: hasFilledRecord(prof.projects as Array<Record<string, unknown>>),
+      education: hasFilledRecord(prof.education as Array<Record<string, unknown>>),
+      references: hasFilledRecord(prof.references as Array<Record<string, unknown>>),
+      certificates: hasFilledRecord(prof.certificates as Array<Record<string, unknown>>),
+      company:
+        hasFilledRecord(prof.companyCertificates as Array<Record<string, unknown>>) ||
+        hasFilledRecord(prof.capabilities as Array<Record<string, unknown>>),
+      honors: hasFilledRecord(prof.honors as Array<Record<string, unknown>>),
+      volunteer: hasFilledRecord(prof.volunteer as Array<Record<string, unknown>>),
+      publications: hasFilledRecord(prof.publications as Array<Record<string, unknown>>),
+      additional: hasText(form.birthday, form.notes),
+    };
+  }, [form]);
 
   useUnsavedChanges({ isDirty, profilePathStartsWith: "/myprofile" });
 
@@ -203,7 +269,12 @@ export default function ProfileCard({ userEmail, initialData, onPreviewChange, r
             }}
           />
 
-          <ProfileDrawer active={section} onChange={setSection} />
+          <ProfileDrawer
+            active={section}
+            onChange={setSection}
+            filledSections={filledSections}
+            readOnly={readOnly}
+          />
 
           <ProfileSectionPanel
             section={section}

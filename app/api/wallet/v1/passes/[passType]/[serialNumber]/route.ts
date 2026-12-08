@@ -19,7 +19,8 @@ export async function GET(
             return new NextResponse("Pass not found", { status: 404 });
         }
 
-        const buffer = await generateApplePass(profile);
+        const host = req.headers.get("host") || undefined;
+        const buffer = await generateApplePass(profile, host);
 
         return new NextResponse(new Uint8Array(buffer), {
             headers: {

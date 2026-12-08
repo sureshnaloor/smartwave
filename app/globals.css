@@ -1485,5 +1485,85 @@ html.dark .modern-left {
   html[dir='rtl'] .logo-icon-text {
     direction: ltr;
   }
+
+  /* ── Edit Profile empty-section slow attention animation ── */
+  .sw-section-pills-nav {
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+  }
+
+  .sw-section-pill {
+    scroll-snap-align: start;
+  }
+
+  @keyframes sw-empty-pill-breathe {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-2px) scale(1.03);
+    }
+  }
+
+  @keyframes sw-empty-pill-halo {
+    0%, 100% {
+      opacity: 0.2;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.7;
+      transform: scale(1.04);
+    }
+  }
+
+  @keyframes sw-empty-dot-pulse {
+    0%, 100% {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.25;
+      transform: scale(1.75);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sw-empty-section-pill {
+      animation: sw-empty-pill-breathe 3.8s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .sw-empty-section-pill::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 9999px;
+      border: 2px solid currentColor;
+      opacity: 0.2;
+      pointer-events: none;
+      animation: sw-empty-pill-halo 3.8s ease-in-out infinite;
+      animation-delay: inherit;
+    }
+
+    .sw-empty-section-pill:hover,
+    .sw-empty-section-pill:focus-visible {
+      animation-play-state: paused;
+    }
+
+    .sw-empty-section-pill:hover::after,
+    .sw-empty-section-pill:focus-visible::after {
+      animation-play-state: paused;
+    }
+
+    .sw-empty-dot-ring {
+      animation: sw-empty-dot-pulse 3.4s ease-in-out infinite;
+    }
+
+    .sw-hints-paused .sw-empty-section-pill,
+    .sw-hints-paused .sw-empty-section-pill::after,
+    .sw-hints-paused .sw-empty-dot-ring {
+      animation: none;
+    }
+  }
 }
 

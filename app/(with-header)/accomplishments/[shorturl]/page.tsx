@@ -11,6 +11,8 @@ import { normalizeResumeLayout } from "@/lib/resume-layout";
 import { recordAnalyticsEvent } from "@/lib/analytics";
 import ResumePageClient from "@/components/accomplishments/resume-page-client";
 
+export const dynamic = "force-dynamic";
+
 type PageProps = {
   params: { shorturl: string };
   searchParams?: { customize?: string };

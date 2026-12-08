@@ -9,6 +9,8 @@ import { redactProfile } from "@/lib/profile-redaction"
 import TrialLockedNotice from "@/components/trial/TrialLockedNotice"
 import { recordAnalyticsEvent } from "@/lib/analytics"
 
+export const dynamic = "force-dynamic"
+
 export default async function PublicProfilePage({
   params,
 }: {
